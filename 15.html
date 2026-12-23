@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>민주주의 탐험대 — 멈춘 공장을 깨워라</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#1d2433;font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#222;overflow:hidden;touch-action:none}
+#wrap{position:relative;margin:0 auto;display:flex;flex-direction:column;height:100vh;height:100dvh}
+#top{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#2b3550;color:#fff;font-size:15px;min-height:44px;flex-wrap:wrap}
+#stageName{font-weight:800;background:#5f8f5a;padding:3px 10px;border-radius:6px}
+#goal{flex:1;min-width:160px;font-size:14px;color:#ffe9a8}
+.btn-s{background:#f5c542;border:none;border-radius:6px;padding:5px 10px;font-size:14px;font-weight:700;cursor:pointer;color:#222}
+#inv{display:flex;gap:6px;font-size:14px}
+.item{background:#3d4a6b;padding:3px 8px;border-radius:6px}
+#stageBox{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;overflow:hidden}
+#stageBox.portrait{justify-content:flex-start}
+#padHint{display:none;flex:1;width:100%;align-items:center;justify-content:center;color:#9fb0d0;font-size:16px;text-align:center;line-height:1.7;border-top:2px dashed #3d4a6b;margin-top:6px}
+#stageBox.portrait #padHint{display:flex}
+#joyBase,#joyKnob{position:absolute;border-radius:50%;pointer-events:none;display:none;z-index:3}
+#joyBase{width:110px;height:110px;margin:-55px 0 0 -55px;background:#ffffff33;border:3px solid #ffffff88}
+#joyKnob{width:50px;height:50px;margin:-25px 0 0 -25px;background:#ffffffcc}
+button{touch-action:manipulation}
+@media (max-width:600px){#top{font-size:13px;gap:5px;padding:5px 6px}#goal{font-size:12px;min-width:120px}#stageName{padding:2px 6px}#dialog{font-size:16px}.panel{padding:12px}.panel h2{font-size:18px}.panel p,.opt,.card{font-size:15px}}
+canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none}
+#dialog{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:min(94%,760px);background:#fffdf3;border:4px solid #2b3550;border-radius:10px;padding:12px 16px 26px;font-size:18px;line-height:1.6;display:none;cursor:pointer;box-shadow:0 4px 0 #000a}
+#dialog .who{font-weight:800;color:#5f3fa8;margin-bottom:2px}
+#dialog .next{position:absolute;right:12px;bottom:4px;font-size:13px;color:#888}
+.overlay{position:absolute;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:5;touch-action:pan-y}
+.panel{background:#fffdf3;border:5px solid #2b3550;border-radius:14px;padding:18px 20px;width:min(94%,720px);max-height:94%;overflow:auto;box-shadow:0 6px 0 #000a}
+.panel h2{font-size:22px;color:#3e6b3a;margin-bottom:8px}
+.panel p{font-size:17px;line-height:1.6;margin:6px 0}
+.opt{display:block;width:100%;text-align:left;font-size:17px;padding:10px 14px;margin:7px 0;border:3px solid #8aa2c8;background:#eef3ff;border-radius:10px;cursor:pointer;font-family:inherit}
+.opt.right{background:#d8f5d0;border-color:#3e9b3a}
+.opt.wrong{background:#ffd9d6;border-color:#d04a3f}
+.exp{background:#fff4c9;border-left:6px solid #f5c542;padding:8px 12px;border-radius:6px;font-size:16px;margin-top:8px;display:none}
+.big{display:inline-block;background:#5f8f5a;color:#fff;border:none;border-radius:10px;padding:10px 22px;font-size:18px;font-weight:800;margin-top:10px;cursor:pointer;font-family:inherit}
+.big.gold{background:#e0a419}
+.cards{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.card{flex:1 1 40%;min-width:150px;padding:12px;font-size:17px;border:3px solid #8aa2c8;border-radius:10px;background:#eef3ff;cursor:pointer;text-align:center;font-family:inherit}
+.card.done{background:#d8f5d0;border-color:#3e9b3a;cursor:default}
+.shake{animation:sh .3s}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.slots{display:flex;flex-direction:column;gap:5px;margin:8px 0}
+.slot{border:2px dashed #aaa;border-radius:8px;padding:7px 10px;font-size:16px;min-height:38px;background:#fff}
+.slot.fill{border-style:solid;border-color:#3e9b3a;background:#eefbe9}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:10px auto}
+.keypad button{font-size:24px;padding:12px;border-radius:10px;border:3px solid #8aa2c8;background:#eef3ff;font-family:inherit;cursor:pointer}
+.code{font-size:34px;letter-spacing:14px;text-align:center;background:#222;color:#7CFC7C;border-radius:10px;padding:8px;margin:8px auto;max-width:300px;font-family:monospace}
+table.vote{border-collapse:collapse;margin:8px auto;font-size:18px}
+table.vote td,table.vote th{border:2px solid #555;padding:6px 14px}
+table.vote th{background:#e3eee1}
+.badges{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.badge{display:flex;gap:10px;align-items:center;background:#fff4c9;border-radius:10px;padding:8px 12px;font-size:16px}
+.badge b{font-size:17px;color:#7a4e00;min-width:140px}
+.badge.off{background:#eee;color:#999}
+.badge.off b{color:#999}
+.title{font-size:30px;font-weight:900;color:#3e6b3a;text-align:center;margin:4px 0 8px}
+.sub{text-align:center;color:#555;font-size:14px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="top">
+    <span id="stageName">마을 광장</span>
+    <span id="goal"></span>
+    <span id="inv"></span>
+    <button class="btn-s" id="badgeBtn">배지 0/5</button>
+  </div>
+  <div id="stageBox">
+    <canvas id="cv" width="480" height="352"></canvas>
+    <div id="dialog"><div class="who"></div><div class="txt"></div><div class="next">눌러서 계속 ▶</div></div>
+    <div id="padHint">여기를 누르고 손가락을 밀면<br>캐릭터가 움직여요 👆</div>
+    <div id="joyBase"></div><div id="joyKnob"></div>
+    <div class="overlay" id="ov"><div class="panel" id="panel"></div></div>
+  </div>
+</div>
+<script>
+"use strict";
+// ================== 기본 설정 ==================
+const T = 32, COLS = 15, ROWS = 11;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+const $ = id => document.getElementById(id);
+
+// ================== 배지 ==================
+const BADGES = [
+  {id:'b1', name:'절차', desc:'회의 순서를 지키며 함께 정해요'},
+  {id:'b2', name:'권한 나누기', desc:'한 사람이 아니라 모두의 목소리로 정해요'},
+  {id:'b3', name:'다수결과 소수 존중', desc:'많은 쪽으로 정하되 적은 쪽 의견도 존중해요'},
+  {id:'b4', name:'주민 자치', desc:'지역의 일에 주민이 참여해 스스로 해결해요'},
+  {id:'b5', name:'참여와 책임', desc:'함께 정한 일을 지키고 잘 지켜지는지 살펴봐요'}
+];
+
+// ================== 문제 ==================
+const MEETING_ORDER = ['회의 주제 정하기','자기 의견 말하기','여러 의견 토의하기','투표로 정하기','정한 것 함께 지키기'];
+const MEETING_HINT = [
+  '무엇에 대해 이야기할지 먼저 정해야 의견을 낼 수 있어요.',
+  '주제가 정해지면 한 사람씩 자기 의견을 말해요.',
+  '나온 의견들의 좋은 점과 걱정되는 점을 함께 따져 봐요.',
+  '의견이 하나로 모이지 않으면 투표로 정해요.',
+  '정한 것은 모두 함께 지켜요.'
+];
+
+const HARD = [
+  {q:'학급 회의에서 의견이 하나로 모이지 않을 때, 더 많은 사람이 찬성하는 쪽으로 정하는 방법은 무엇일까요?', o:['다수결','만장일치','제비뽑기','가위바위보'], a:0, e:'다수결은 더 많은 사람이 찬성한 의견으로 정하는 방법이에요. 빨리 정할 수 있지만, 적은 쪽 의견도 존중해야 해요.'},
+  {q:'다수결로 정한 뒤, 적은 쪽(소수) 의견을 가진 친구들을 대하는 태도로 알맞은 것은?', o:['진 쪽이니까 더 말하지 못하게 한다','소수 의견도 귀 기울여 듣고 좋은 점은 받아들인다','다음 회의에 못 오게 한다','다시는 투표하지 않는다'], a:1, e:'소수 의견에도 좋은 생각이 담겨 있을 수 있어요. 소수 의견을 존중하는 것도 민주주의예요.'},
+  {q:'민주주의의 뜻으로 가장 알맞은 것은?', o:['힘센 한 사람이 모든 일을 정하는 것','구성원 모두가 주인이 되어 함께 의논하고 정하는 것','나이 많은 사람 말만 따르는 것','아무것도 정하지 않고 그냥 두는 것'], a:1, e:'민주주의는 구성원 모두가 주인이 되어 함께 의논하고 결정하는 것이에요.'},
+  {q:'다음 가운데 학교 자치의 모습이 아닌 것은?', o:['학급 회의로 학급 규칙을 정한다','전교 어린이회에서 학교 행사를 의논한다','학생 대표를 투표로 뽑는다','한 학생이 혼자 반 규칙을 정해 모두에게 따르라고 한다'], a:3, e:'학교 자치는 학생들이 함께 의논하고 정해서 학교생활의 문제를 스스로 해결하는 거예요. 한 사람이 혼자 정하는 것은 자치가 아니에요.'},
+  {q:'투표할 때 누구를 뽑았는지 다른 사람이 모르게 하는 까닭은 무엇일까요?', o:['투표를 빨리 끝내려고','다른 사람 눈치를 보지 않고 자기 생각대로 고르려고','종이를 아끼려고','선생님이 그렇게 하라고 해서'], a:1, e:'비밀 투표를 하면 다른 사람 눈치를 보지 않고 자기 생각대로 자유롭게 고를 수 있어요.'},
+  {q:'회의할 때 지켜야 할 태도가 아닌 것은?', o:['손을 들고 차례를 지켜 말한다','까닭을 들어 내 의견을 말한다','다른 사람이 말할 때 끼어들어 내 말만 한다','나와 다른 의견도 끝까지 듣는다'], a:2, e:'회의에서는 차례를 지키고, 나와 다른 의견도 끝까지 들어야 해요.'},
+  {q:'모든 일에 모두가 모여 정하기 어려울 때, 대표를 뽑는 까닭은 무엇일까요?', o:['대표가 마음대로 정하게 하려고','사람들의 의견을 모아 대신 의논하고 정하게 하려고','대표만 쉬게 하려고','회의를 없애려고'], a:1, e:'대표는 사람들의 의견을 모아 대신 의논하고 정하는 사람이에요. 그래서 대표는 사람들의 의견을 잘 들어야 해요.'},
+  {q:'모든 사람이 찬성해야만 정해지는 방법을 무엇이라고 할까요?', o:['다수결','만장일치','추첨','대표 선출'], a:1, e:'만장일치는 모두가 찬성해야 정해지는 방법이에요. 모두가 만족할 수 있지만, 정하는 데 시간이 오래 걸릴 수 있어요.'}
+];
+
+const VERYHARD = [
+  {q:'우리 동네 놀이터 기구가 망가졌어요. 주민이 문제를 해결하려고 할 수 있는 일로 알맞지 않은 것은?', o:['시청 누리집에 의견을 올린다','주민 회의에 나가 의견을 말한다','이웃과 함께 서명을 모아 전달한다','몰래 다른 동네 놀이 기구를 가져온다'], a:3, e:'주민은 누리집에 의견 올리기, 주민 회의, 서명 운동처럼 올바른 방법으로 지역 문제 해결에 참여해요.'},
+  {q:'주민 자치를 가장 바르게 설명한 것은?', o:['시장 혼자 지역의 모든 일을 정하는 것','주민들이 지역의 일에 참여해 스스로 문제를 해결해 나가는 것','다른 지역 사람이 대신 정해 주는 것','문제가 생겨도 그냥 기다리는 것'], a:1, e:'주민 자치는 주민들이 지역의 일에 참여해 스스로 문제를 해결해 나가는 것이에요.'},
+  {q:'지역 문제를 해결할 때 가장 먼저 해야 할 일은 무엇일까요?', o:['해결 방법을 바로 정한다','무엇이 문제인지, 왜 생겼는지 알아본다','투표부터 한다','결과를 발표한다'], a:1, e:'문제 확인 → 원인 찾기 → 해결 방법 찾기 → 결정 → 실천 순서로 해결해요. 문제가 무엇인지 알아야 알맞은 방법을 찾을 수 있어요.'},
+  {q:'주민이 뽑은 지방 의회 의원이 하는 일로 알맞은 것은?', o:['주민의 의견을 모아 지역의 일을 의논하고 정한다','자기에게 표를 준 사람 말만 듣는다','지역의 일에 관심을 갖지 않는다','주민 회의를 못 열게 한다'], a:0, e:'지방 의회 의원은 주민을 대표해 주민의 의견을 모으고 지역의 일을 의논해 정해요.'},
+  {q:'마을 투표에서 내가 찬성한 쪽이 졌어요. 민주주의에 알맞은 행동은?', o:['결과를 무시하고 내 마음대로 한다','결과를 따르되, 내 의견과 더 좋은 방법을 계속 말한다','다시는 투표하지 않는다','이긴 쪽 사람들과 말하지 않는다'], a:1, e:'정해진 결과는 따르되, 자기 의견을 말하고 더 좋은 방법을 제안할 수 있어요. 함께 의논해서 결정을 바꿀 수도 있어요.'},
+  {q:'다음 가운데 많은 사람이 찬성해도 해서는 안 되는 결정은?', o:['소풍 장소를 투표로 정한다','한 친구를 놀이에서 빼기로 다수결로 정한다','급식 먹는 순서를 투표로 정한다','학급 행사를 투표로 정한다'], a:1, e:'다수결로도 다른 사람의 권리를 빼앗는 결정을 해서는 안 돼요. 다수결은 모두의 권리를 지키는 범위 안에서 써야 해요.'},
+  {q:'어린이가 지역 문제 해결에 참여할 수 있는 방법으로 알맞은 것은?', o:['어린이는 참여할 수 없다','어린이 의회나 시청 누리집에 의견을 낸다','어른이 될 때까지 기다린다','친구들에게만 불평한다'], a:1, e:'어린이도 어린이 의회나 시청 누리집 같은 곳에 의견을 내서 지역 문제 해결에 참여할 수 있어요.'}
+];
+
+const FACTORY = [
+  {q:'공장을 다시 돌릴지 말지, 어떻게 정하면 좋을까요?', o:['공장장이 혼자 정한다','주민 회의를 열어 여러 의견을 듣고 투표로 정한다','제비뽑기로 정한다','목소리가 가장 큰 사람이 정한다'], a:1, e:'마을 사람 모두에게 영향을 주는 일은 주민들의 의견을 고루 듣고 함께 정해야 해요.'},
+  {q:'투표 결과 찬성 9표, 반대 6표로 공장을 돌리기로 했어요. 반대한 주민들은 매연을 걱정했어요. 어떻게 하면 좋을까요?', o:['이겼으니 걱정은 듣지 않고 바로 돌린다','매연을 거르는 장치를 달고 공장을 돌린다','반대한 사람은 마을을 떠나게 한다','다시는 공장 이야기를 하지 않는다'], a:1, e:'다수결로 정한 뒤에도 소수의 의견을 존중하면, 더 많은 사람이 받아들일 수 있는 결정이 돼요.'},
+  {q:'공장이 매연 장치를 잘 쓰는지, 약속을 지키는지 누가 살펴볼까요?', o:['아무도 살펴보지 않는다','주민 대표가 꾸준히 살펴보고 주민에게 알린다','공장장만 알고 있는다','다른 마을 사람이 정한다'], a:1, e:'함께 정한 일이 잘 지켜지는지 살펴보는 것도 주민의 몫이에요. 주민 대표는 맡은 일에 책임을 져요.'}
+];
+
+// ================== 지도 ==================
+// T 나무  G 풀  = 길  1 2 3 건물  K 공장  W 벽  . 바닥  E 나가는 문
+const ROOM = ['WWWWWWWWWWWWWWW','W.............W','W.............W','W.............W','W.............W','W.............W','W.............W','W.............W','W.............W','W.............W','WWWWWWWEWWWWWWW'];
+const ROOM_NOEXIT = ROOM.slice(0,10).concat(['WWWWWWWWWWWWWWW']);
+const SCENES = {
+  hub:{name:'마을 광장', floor:'out', map:[
+    'TTTTTTTTTTTTTTT',
+    'T3333GG=GGGGGGT',
+    'T3333===GGGGGGT',
+    'T3333GG=GGGGGGT',
+    'TGGGGGG=GG2222T',
+    'TGGGGGG===2222T',
+    'T1111GG=GG2222T',
+    'T1111===GG2222T',
+    'T1111GG=GGGGGGT',
+    'TGGGGGG=GGGGGGT',
+    'TTTTTTTTTTTTTTT'],
+    labels:{'1':'1스테이지','2':'2스테이지','3':'3스테이지'}},
+  s1:{name:'1스테이지 · 회의실', floor:'wood', map:ROOM, exitTo:['hub',5,7]},
+  s2:{name:'2스테이지 · 대왕의 방', floor:'stone', map:ROOM, exitTo:['hub',9,5]},
+  s3:{name:'3스테이지 · 퀴즈의 방', floor:'blue', map:ROOM, exitTo:['hub',5,2]},
+  s4:{name:'4스테이지 · 마지막 퀴즈', floor:'purple', map:ROOM_NOEXIT},
+  spawn2:{name:'공장 마을', floor:'out', map:[
+    'TTTTTTTTTTTTTTT',
+    'TGGGKKKKKKKGGGT',
+    'TGGGKKKKKKKGGGT',
+    'TGGGKKKKKKKGGGT',
+    'TGGGGGG=GGGGGGT',
+    'TGGGGGG=GGGGGGT',
+    'TGGGGGG=GGGGGGT',
+    'TGGGGGG=GGGGGGT',
+    'TGGGGGG=GGGGGGT',
+    'TGGGGGG=GGGGGGT',
+    'TTTTTTTTTTTTTTT'],
+    labels:{'K':'공장'}},
+  factory:{name:'공장 · 주민 회의', floor:'wood', map:ROOM, exitTo:['spawn2',7,4]}
+};
+const SOLID = new Set(['T','1','2','3','K','W']);
+
+// ================== 상태 ==================
+const S = {
+  scene:'hub', px:7*T+T/2, py:9*T+T/2, dir:1,
+  key:false, paper:false, codeOK:false,
+  badges:new Set(), voices:new Set(), heard:new Set(),
+  s3clear:false, s4clear:false, factoryOn:false, monsterGone:false,
+  busy:false, touched:null, t:0
+};
+let monster = {x:7*T+T/2, y:5*T+T/2, vx:40, vy:25};
+
+function objects(){
+  const sc = S.scene, o = [];
+  if(sc==='hub'){
+    o.push({id:'door1', x:4,y:7, kind:'door'});
+    o.push({id:'door2', x:10,y:5, kind:S.key?'door':'lockdoor'});
+    o.push({id:'door3', x:4,y:2, kind:S.codeOK?'door':'codedoor'});
+    o.push({id:'spawn', x:7,y:9, kind:'spawn'});
+  }
+  if(sc==='s1'){
+    o.push({id:'table', x:7,y:4, kind:'table'});
+    o.push({id:'teacher', x:9,y:4, kind:'npc', c:2});
+    if(S.badges.has('b1') && !S.key) o.push({id:'key', x:7,y:6, kind:'key'});
+  }
+  if(sc==='s2'){
+    const V=[[2,2,0],[12,2,1],[2,8,3],[12,8,4],[7,2,5]];
+    V.forEach((v,i)=>o.push({id:'v'+i, x:v[0],y:v[1], kind:'npc', c:v[2], got:S.voices.has('v'+i)}));
+    if(S.monsterGone && !S.paper) o.push({id:'paper', x:7,y:5, kind:'paper'});
+  }
+  if(sc==='s3'){
+    o.push({id:'stone3', x:7,y:4, kind:'stone', clear:S.s3clear});
+    if(S.s3clear) o.push({id:'portal3', x:7,y:7, kind:'portal'});
+  }
+  if(sc==='s4'){
+    o.push({id:'stone4', x:7,y:4, kind:'stone', clear:S.s4clear, big:true});
+    if(S.s4clear) o.push({id:'portal4', x:7,y:7, kind:'portal'});
+  }
+  if(sc==='spawn2'){
+    o.push({id:'fdoor', x:7,y:3, kind:'door'});
+    o.push({id:'sign', x:9,y:6, kind:'npc', c:6});
+    o.push({id:'spawn2', x:7,y:9, kind:'spawn'});
+  }
+  if(sc==='factory'){
+    o.push({id:'f0', x:3,y:4, kind:'npc', c:7, got:S.heard.has('f0')});
+    o.push({id:'f1', x:11,y:4, kind:'npc', c:8, got:S.heard.has('f1')});
+    o.push({id:'f2', x:7,y:6, kind:'npc', c:9, got:S.heard.has('f2')});
+    o.push({id:'panel', x:7,y:2, kind:'machine'});
+    o.push({id:'boss', x:9,y:2, kind:'npc', c:10});
+  }
+  return o;
+}
+
+// ================== 화면 그리기 (도트) ==================
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
+function sprite(rows,pal,x,y,s){
+  for(let r=0;r<rows.length;r++)for(let c=0;c<rows[r].length;c++){
+    const ch=rows[r][c]; if(ch==='.')continue; rect(x+c*s,y+r*s,s,s,pal[ch]);
+  }
+}
+const KID=["..HHHH..",".HHHHHH.",".HSSSSH.",".SESSES.",".SSSSSS.","..SMMS..",".BBBBBB.","SBBBBBBS",".BBBBBB.",".LL..LL."];
+const KID_PAL={H:'#3b2a1a',S:'#f2c79b',E:'#222',M:'#c0504d',B:'#3d7be0',L:'#333'};
+const NPC_COL=[['#6b3e1f','#e46a5e'],['#1f1f1f','#58b368'],['#c9a227','#9b6bd6'],['#7a4b2a','#e8a23c'],['#444','#4cb7c9'],['#a0522d','#f06292'],['#555','#8d6e63'],['#ddd','#795548'],['#999','#607d8b'],['#3b2a1a','#ffb74d'],['#222','#455a64']];
+const KING=["...Y.YY.Y...","...YYYYYY...","..PPPPPPPP..",".PPPPPPPPPP.","PPWWPPPPWWPP","PPWKPPPPWKPP","PPPPPPPPPPPP","PPPRRRRRRPPP","PPPRWRRWRPPP",".PPPPPPPPPP.","..PP....PP..","..PP....PP.."];
+const KING_PAL={Y:'#f5c542',P:'#7b3fa8',W:'#fff',K:'#111',R:'#c62828'};
+const KEY=["..YYY...",".Y...Y..",".Y...Y..","..YYY...","...Y....","...YY...","...Y....","...YY..."];
+const PAPER=["WWWWWW..","WKKKKWW.","WWWWWWW.","WKKKWWW.","WWWWWWW.","WKKKKKW.","WWWWWWW.","WWWWWWW."];
+
+function drawTile(ch,x,y,floor){
+  const X=x*T,Y=y*T;
+  if(ch==='G'||ch==='T'){
+    rect(X,Y,T,T,'#6fbf5a');
+    if((x*7+y*3)%4===0){rect(X+6,Y+8,2,2,'#5aa648');rect(X+20,Y+22,2,2,'#5aa648');}
+    if(ch==='T'){rect(X+13,Y+20,6,10,'#7a4b2a');rect(X+4,Y+4,24,18,'#2f7d32');rect(X+8,Y+2,16,4,'#388e3c');rect(X+8,Y+8,4,4,'#43a047');}
+  }else if(ch==='='){
+    rect(X,Y,T,T,'#d9c08a');rect(X+4,Y+6,3,3,'#c4a96f');rect(X+22,Y+20,3,3,'#c4a96f');
+  }else if(ch==='1'||ch==='2'||ch==='3'||ch==='K'){
+    const col={'1':['#e57373','#c85a5a'],'2':['#64b5f6','#4a90cf'],'3':['#ba68c8','#9a4eaa'],'K':['#90a4ae','#6f8590']}[ch];
+    rect(X,Y,T,T,col[0]);rect(X,Y+15,T,2,col[1]);rect(X+((y%2)?0:15),Y,2,15,col[1]);rect(X+((y%2)?15:0),Y+17,2,15,col[1]);
+  }else if(ch==='W'){
+    rect(X,Y,T,T,'#4e4a63');rect(X,Y+T-6,T,6,'#3a374b');rect(X+2,Y+4,12,6,'#5c5875');rect(X+18,Y+14,12,6,'#5c5875');
+  }else if(ch==='E'){
+    rect(X,Y,T,T,'#4e4a63');rect(X+6,Y+2,20,30,'#8d5a2b');rect(X+8,Y+4,16,26,'#a86b34');rect(X+20,Y+16,3,3,'#f5c542');
+  }else{
+    const f={wood:['#c99a66','#b8875a'],stone:['#9e9e9e','#8a8a8a'],blue:['#9fb8d9','#8aa6cc'],purple:['#b39ddb','#a088cf']}[floor]||['#ccc','#bbb'];
+    rect(X,Y,T,T,f[0]);rect(X,Y+T-2,T,2,f[1]);rect(X+T-2,Y,2,T,f[1]);
+  }
+}
+
+function drawObj(o){
+  const X=o.x*T,Y=o.y*T,t=S.t;
+  switch(o.kind){
+    case 'door': rect(X+4,Y+2,24,30,'#5d3a1a');rect(X+6,Y+4,20,28,'#8d5a2b');rect(X+21,Y+17,3,3,'#f5c542');break;
+    case 'lockdoor': rect(X+4,Y+2,24,30,'#5d3a1a');rect(X+6,Y+4,20,28,'#6d4a2b');rect(X+11,Y+12,10,10,'#f5c542');rect(X+14,Y+8,4,5,'#f5c542');rect(X+15,Y+15,2,4,'#333');break;
+    case 'codedoor': rect(X+4,Y+2,24,30,'#37474f');rect(X+6,Y+4,20,28,'#546e7a');rect(X+9,Y+9,14,8,'#111');rect(X+11,Y+11,10,4,'#7CFC7C');for(let i=0;i<3;i++)for(let j=0;j<2;j++)rect(X+10+i*5,Y+20+j*5,3,3,'#cfd8dc');break;
+    case 'spawn': ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X+16,Y+22,12,6,0,0,Math.PI*2);ctx.stroke();break;
+    case 'table': rect(X-8,Y+8,48,16,'#8d5a2b');rect(X-6,Y+10,44,10,'#a86b34');rect(X-4,Y+24,4,8,'#5d3a1a');rect(X+28,Y+24,4,8,'#5d3a1a');rect(X+2,Y+11,8,6,'#fff');rect(X+20,Y+12,8,5,'#fff');
+      if(!S.badges.has('b1')) bang(X+16,Y-4);break;
+    case 'key': sprite(KEY,{Y:'#f5c542'},X+4,Y+2+Math.sin(t*4)*2,3.5);break;
+    case 'paper': sprite(PAPER,{W:'#fff',K:'#555'},X+4,Y+4+Math.sin(t*4)*2,3);break;
+    case 'npc': { const c=NPC_COL[o.c%NPC_COL.length]; sprite(KID,Object.assign({},KID_PAL,{H:c[0],B:c[1]}),X+4,Y+1,3);
+      if(o.got===false) bang(X+16,Y-6); if(o.got===true){rect(X+22,Y-4,10,10,'#3e9b3a');rect(X+24,Y+1,2,2,'#fff');rect(X+26,Y+3,2,2,'#fff');rect(X+28,Y-1,2,4,'#fff');} break; }
+    case 'stone': { const h=o.big?36:30; rect(X+2,Y+32-h,28,h,o.clear?'#81c784':'#78909c');rect(X+5,Y+35-h,22,h-8,o.clear?'#a5d6a7':'#90a4ae');
+      ctx.fillStyle='#263238';ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.fillText(o.clear?'✓':'?',X+16,Y+22);
+      if(!o.clear) bang(X+16,Y+32-h-8); break; }
+    case 'portal': { const r=12+Math.sin(t*5)*2; ctx.fillStyle='#7c4dff';ctx.beginPath();ctx.ellipse(X+16,Y+18,r,r*0.7,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#e1d5ff';ctx.beginPath();ctx.ellipse(X+16,Y+18,r*0.5,r*0.35,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('이동',X+16,Y+40);break; }
+    case 'machine': rect(X-6,Y+2,44,28,'#546e7a');rect(X-2,Y+6,36,10,'#263238');
+      rect(X+2,Y+9,6,4,S.factoryOn?'#7CFC7C':'#e53935');rect(X+12,Y+9,6,4,S.factoryOn?'#7CFC7C':'#e53935');rect(X+22,Y+9,6,4,S.factoryOn?'#7CFC7C':'#e53935');
+      rect(X+4,Y+20,24,6,'#90a4ae'); if(!S.factoryOn) bang(X+16,Y-6); break;
+  }
+}
+function bang(x,y){const b=Math.sin(S.t*6)*2;rect(x-3,y-12+b,6,9,'#f5c542');rect(x-3,y-1+b,6,4,'#f5c542');}
+
+function drawMonster(){
+  if(S.scene!=='s2'||S.monsterGone)return;
+  sprite(KING,KING_PAL,monster.x-24,monster.y-30,4);
+  ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+  rect(monster.x-40,monster.y-46,80,14,'#000a');ctx.fillStyle='#fff';ctx.fillText('혼자정해 대왕',monster.x,monster.y-35);
+}
+
+function drawLabels(sc){
+  if(!sc.labels)return;
+  for(const ch in sc.labels){
+    let minx=99,miny=99,maxx=-1;
+    sc.map.forEach((row,y)=>[...row].forEach((c,x)=>{if(c===ch){minx=Math.min(minx,x);miny=Math.min(miny,y);maxx=Math.max(maxx,x);}}));
+    if(maxx<0)continue;
+    const cx=(minx+maxx+1)/2*T, cy=miny*T+20;
+    let txt=sc.labels[ch];
+    if(ch==='K') txt=S.factoryOn?'공장 (가동 중)':'공장 (멈춤)';
+    ctx.font='bold 13px sans-serif';const w=ctx.measureText(txt).width+12;
+    rect(cx-w/2,cy-12,w,18,'#fffdf3');ctx.strokeStyle='#2b3550';ctx.lineWidth=2;ctx.strokeRect(cx-w/2,cy-12,w,18);
+    ctx.fillStyle='#2b3550';ctx.textAlign='center';ctx.fillText(txt,cx,cy+2);
+  }
+  if(S.scene==='spawn2'){ // 굴뚝과 연기
+    rect(13*T-4,0,10,T,'#6f8590');
+    if(!S.factoryOn){ctx.fillStyle='#ffffff55';} else {ctx.fillStyle='#bdf5c288';}
+    for(let i=0;i<3;i++){const yy=(S.t*20+i*12)%34;ctx.beginPath();ctx.arc(13*T+1+Math.sin(S.t+i)*3,T-6-yy,5,0,Math.PI*2);if(S.factoryOn)ctx.fill();}
+  }
+}
+
+function render(){
+  const sc=SCENES[S.scene];
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)drawTile(sc.map[y][x],x,y,sc.floor);
+  drawLabels(sc);
+  objects().forEach(drawObj);
+  drawMonster();
+  const bob=Math.abs(Math.sin(S.t*10))*(moving?2:0);
+  sprite(KID,KID_PAL,S.px-12,S.py-26-bob,3);
+
+}
+
+// ================== 조작 ==================
+const keys={};
+addEventListener('keydown',e=>{keys[e.key]=true; if((e.key===' '||e.key==='Enter')&&dlg.open){e.preventDefault();nextDialog();}});
+addEventListener('keyup',e=>{keys[e.key]=false;});
+const joy={on:false,ox:0,oy:0,dx:0,dy:0,id:null};
+const box=$('stageBox'), jb=$('joyBase'), jk=$('joyKnob'), R=50;
+function boxXY(e){const r=box.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
+box.addEventListener('pointerdown',e=>{
+  if(e.target.closest('#ov')||e.target.closest('#dialog'))return;
+  e.preventDefault();
+  if(dlg.open){nextDialog();return;}
+  if(S.busy||joy.on)return;
+  const [x,y]=boxXY(e); joy.on=true;joy.id=e.pointerId;joy.ox=x;joy.oy=y;joy.dx=joy.dy=0;
+  jb.style.left=jk.style.left=x+'px'; jb.style.top=jk.style.top=y+'px'; jb.style.display=jk.style.display='block';
+  try{box.setPointerCapture(e.pointerId);}catch(_){}
+},{passive:false});
+box.addEventListener('pointermove',e=>{
+  if(!joy.on||e.pointerId!==joy.id)return; e.preventDefault();
+  const [x,y]=boxXY(e); let dx=x-joy.ox,dy=y-joy.oy; const d=Math.hypot(dx,dy); if(d>R){dx*=R/d;dy*=R/d;}
+  joy.dx=dx/R;joy.dy=dy/R; jk.style.left=(joy.ox+dx)+'px'; jk.style.top=(joy.oy+dy)+'px';
+},{passive:false});
+const endJoy=e=>{ if(e.pointerId===joy.id){joy.on=false;joy.dx=joy.dy=0;joy.id=null;jb.style.display=jk.style.display='none';} };
+box.addEventListener('pointerup',endJoy);box.addEventListener('pointercancel',endJoy);
+['gesturestart','dblclick'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{ if(!e.target.closest('.panel'))e.preventDefault(); },{passive:false});
+
+function solidAt(px,py){
+  const x=Math.floor(px/T),y=Math.floor(py/T);
+  if(x<0||y<0||x>=COLS||y>=ROWS)return true;
+  const ch=SCENES[S.scene].map[y][x];
+  if(objects().some(o=>o.x===x&&o.y===y&&/door/.test(o.kind)))return false;
+  return SOLID.has(ch);
+}
+function blocked(px,py){const r=9;return solidAt(px-r,py-r)||solidAt(px+r,py-r)||solidAt(px-r,py+r)||solidAt(px+r,py+r);}
+
+let moving=false;
+function update(dt){
+  S.t+=dt;
+  if(S.scene==='s2'&&!S.monsterGone&&!S.busy){
+    monster.x+=monster.vx*dt;monster.y+=monster.vy*dt;
+    if(monster.x<3*T||monster.x>12*T)monster.vx*=-1;
+    if(monster.y<3*T||monster.y>8*T)monster.vy*=-1;
+  }
+  moving=false;
+  if(S.busy||dlg.open)return;
+  let dx=0,dy=0;
+  if(keys.ArrowLeft||keys.a)dx-=1; if(keys.ArrowRight||keys.d)dx+=1;
+  if(keys.ArrowUp||keys.w)dy-=1; if(keys.ArrowDown||keys.s)dy+=1;
+  if(joy.on){dx+=joy.dx;dy+=joy.dy;}
+  const m=Math.hypot(dx,dy); if(m>1){dx/=m;dy/=m;}
+  if(m>0.15){
+    moving=true; const sp=110*dt;
+    const nx=S.px+dx*sp, ny=S.py+dy*sp;
+    if(!blocked(nx,S.py))S.px=nx; if(!blocked(S.px,ny))S.py=ny;
+  }
+  checkTouch();
+}
+
+// ================== 닿았을 때 ==================
+function checkTouch(){
+  const tx=S.px/T, ty=S.py/T;
+  const sc=SCENES[S.scene];
+  // 나가는 문
+  const cx=Math.floor(tx), cy=Math.floor(ty);
+  if(sc.map[cy] && sc.map[cy][cx]==='E' && sc.exitTo){ go(sc.exitTo[0],sc.exitTo[1],sc.exitTo[2]); return; }
+  if(sc.map[Math.floor((S.py+10)/T)] && sc.map[Math.floor((S.py+10)/T)][cx]==='E' && sc.exitTo){ go(sc.exitTo[0],sc.exitTo[1],sc.exitTo[2]); return; }
+  // 대왕
+  if(S.scene==='s2'&&!S.monsterGone&&Math.hypot(S.px-monster.x,S.py-monster.y)<30){ touchMonster(); return; }
+  let hit=null;
+  for(const o of objects()){ if(o.kind==='spawn')continue; if(Math.hypot(tx-(o.x+.5),ty-(o.y+.5))<0.75){hit=o;break;} }
+  if(!hit){S.touched=null;return;}
+  if(S.touched===hit.id)return;
+  S.touched=hit.id;
+  touch(hit);
+}
+
+function touch(o){
+  switch(o.id){
+    case 'door1': go('s1',7,9); break;
+    case 'door2':
+      if(!S.key) say([['','문이 잠겨 있어요. 1스테이지 회의실에서 열쇠를 얻어 오세요.']]);
+      else go('s2',7,9); break;
+    case 'door3':
+      if(S.codeOK) go('s3',7,9);
+      else if(!S.paper) say([['','비밀번호로 여는 문이에요. 2스테이지에서 비밀번호가 적힌 종이를 찾아오세요.']]);
+      else openKeypad(); break;
+    case 'teacher':
+      say([['회의 도우미', S.badges.has('b1')?'회의 순서를 잘 지켰어요! 열쇠로 2스테이지 문을 열어 보세요.':'우리 반이 함께 정하려면 회의를 해야 해요. 탁자에 놓인 회의 순서 카드를 바르게 늘어놓아 보세요.']]); break;
+    case 'table': if(!S.badges.has('b1')) openMission(); else say([['','이미 회의 미션을 풀었어요.']]); break;
+    case 'key': S.key=true; say([['','열쇠를 얻었어요! 이제 2스테이지 문을 열 수 있어요.']]); break;
+    case 'paper': S.paper=true; showPaper(()=>say([['','비밀번호 종이를 얻었어요! 3스테이지 문으로 가세요. 위쪽 [종이] 단추를 누르면 다시 볼 수 있어요.']])); break;
+    case 'stone3':
+      if(S.s3clear){say([['','이미 풀었어요. 보라색 [이동] 칸으로 가세요.']]);break;}
+      say([['퀴즈 돌','나는 어려운 퀴즈 돌이다! 세 문제를 모두 맞혀야 다음 스테이지로 가는 길이 열린다.']],()=>runQuiz('어려운 퀴즈',pick(HARD,3),()=>{S.s3clear=true;giveBadge('b3',()=>say([['','[이동] 칸이 나타났어요!']]));})); break;
+    case 'portal3': go('s4',7,9); say([['','4스테이지에 왔어요. 엄청 어려운 퀴즈가 기다리고 있어요!']]); break;
+    case 'stone4':
+      if(S.s4clear){say([['','이미 풀었어요. [이동] 칸으로 가세요.']]);break;}
+      say([['큰 퀴즈 돌','나는 엄청 어려운 퀴즈 돌이다! 마을 이야기 세 문제를 모두 맞혀 봐라.']],()=>runQuiz('엄청 어려운 퀴즈',pick(VERYHARD,3),()=>{S.s4clear=true;giveBadge('b4',()=>say([['','[이동] 칸이 나타났어요! 공장 마을로 가요.']]));})); break;
+    case 'portal4': go('spawn2',7,9); say([['','공장 마을에 도착했어요. 길을 따라 공장으로 가 보세요.']]); break;
+    case 'sign': say([['마을 주민','공장이 멈춰서 일할 곳이 없어졌어요. 그런데 공장 매연이 걱정된다는 이웃도 있어요. 공장에서 주민 회의가 열린대요!']]); break;
+    case 'fdoor': go('factory',7,9); break;
+    case 'f0': S.heard.add('f0'); say([['일하는 아저씨','공장이 돌아가야 마을 사람들이 일할 수 있어요. 저는 공장을 다시 돌리는 데 찬성해요.']]); break;
+    case 'f1': S.heard.add('f1'); say([['할머니','공장 굴뚝에서 매연이 나오면 숨쉬기가 힘들어요. 저는 걱정이 돼요.']]); break;
+    case 'f2': S.heard.add('f2'); say([['어린이','공장 옆에 우리 놀이터가 있어요. 놀이터가 더러워지지 않으면 좋겠어요.']]); break;
+    case 'boss': say([['공장장', S.factoryOn?'주민 여러분 덕분에 공장이 다시 돌아가요!':'저 혼자 정할 일이 아니에요. 주민들 이야기를 모두 듣고 회의 기계로 와 주세요.']]); break;
+    case 'panel':
+      if(S.factoryOn){say([['','공장이 잘 돌아가고 있어요.']]);break;}
+      if(S.heard.size<3){say([['','먼저 주민 세 명의 이야기를 모두 들어 보세요. ('+S.heard.size+'/3)']]);break;}
+      say([['공장장','이제 공장을 다시 돌릴지 함께 정해 봐요.']],()=>runQuiz('주민 회의',FACTORY.slice(),()=>{S.factoryOn=true;giveBadge('b5',()=>say([['','공장이 다시 돌아가기 시작했어요! 매연을 거르는 장치도 달았어요.']],victory));},true)); break;
+    default:
+      if(o.id[0]==='v'&&S.scene==='s2') takeVoice(o);
+  }
+}
+
+const VOICE=[['공원에 그늘이 있으면 좋겠어요.'],['버스가 너무 늦게 와요.'],['도서관이 너무 일찍 닫아요.'],['밤길이 어두워서 무서워요.'],['아이들이 놀 곳이 없어요.']];
+function takeVoice(o){
+  const i=+o.id.slice(1);
+  if(S.voices.has(o.id)){say([['주민','제 목소리를 대왕에게 꼭 전해 주세요!']]);return;}
+  S.voices.add(o.id);
+  say([['주민',VOICE[i][0]+' 그런데 대왕은 우리 말을 하나도 듣지 않아요. 제 목소리를 함께 가져가 주세요!'],['','주민의 목소리를 모았어요. ('+S.voices.size+'/5)']]);
+}
+function touchMonster(){
+  S.busy=true;
+  if(S.voices.size<5){
+    say([['혼자정해 대왕','이 마을 일은 내가 혼자 정한다! 너 혼자서는 나를 이길 수 없지!'],['','주민들의 목소리를 모두 모아 와야 해요. ('+S.voices.size+'/5)']],()=>{S.px=7*T+T/2;S.py=9*T+T/2;S.busy=false;});
+  }else{
+    say([['혼자정해 대왕','뭐, 뭐라고? 주민 다섯 명이 한목소리로…?'],['','주민 다섯 명의 목소리가 모였어요! 결정 권한을 한 사람이 혼자 가지면 주민의 의견이 반영되지 않아요. 모두의 목소리 앞에서 대왕이 힘을 잃었어요.'],['혼자정해 대왕','으아아… 이제 마을 일은 주민과 함께 정하겠다…']],()=>{
+      S.monsterGone=true;S.busy=false; giveBadge('b2',()=>say([['','대왕이 있던 자리에 종이 한 장이 떨어졌어요. 주워 보세요!']]));
+    });
+  }
+}
+
+// ================== 장면 이동 ==================
+function go(scene,x,y){S.scene=scene;S.px=x*T+T/2;S.py=y*T+T/2;S.touched=null;
+  if(scene==='s2'){monster.x=7*T+T/2;monster.y=5*T+T/2;}
+  updateTop();}
+
+// ================== 대화 ==================
+const dlg={open:false,q:[],cb:null};
+function say(lines,cb){dlg.q=lines.slice();dlg.cb=cb||null;dlg.open=true;showLine();}
+function showLine(){const [who,txt]=dlg.q[0];$('dialog').style.display='block';$('dialog').querySelector('.who').textContent=who;$('dialog').querySelector('.who').style.display=who?'block':'none';$('dialog').querySelector('.txt').textContent=txt;}
+function nextDialog(){dlg.q.shift(); if(dlg.q.length){showLine();return;} $('dialog').style.display='none';dlg.open=false;const cb=dlg.cb;dlg.cb=null;updateTop();if(cb)cb();}
+$('dialog').addEventListener('pointerdown',e=>{e.stopPropagation();nextDialog();});
+
+// ================== 창 (미션·퀴즈·비밀번호) ==================
+function openOv(html){S.busy=true;joy.on=false;joy.dx=joy.dy=0;jb.style.display=jk.style.display='none';$('panel').innerHTML=html;$('ov').style.display='flex';}
+function closeOv(){$('ov').style.display='none';S.busy=false;updateTop();}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pick(a,n){return shuffle(a).slice(0,n);}
+
+function openMission(){
+  let step=0; const order=shuffle(MEETING_ORDER);
+  function draw(){
+    openOv(`<h2>1스테이지 미션 · 학급 회의 순서 맞추기</h2>
+      <p>학급 회의는 어떤 순서로 할까요? 카드를 <b>첫 순서부터 차례대로</b> 눌러 보세요.</p>
+      <div class="slots">${MEETING_ORDER.map((m,i)=>`<div class="slot ${i<step?'fill':''}">${i+1}. ${i<step?m:''}</div>`).join('')}</div>
+      <div class="cards">${order.map(m=>`<button class="card ${MEETING_ORDER.indexOf(m)<step?'done':''}" data-m="${m}">${m}</button>`).join('')}</div>
+      <div class="exp" id="hint"></div>`);
+    document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{
+      const m=b.dataset.m; if(MEETING_ORDER.indexOf(m)<step)return;
+      if(m===MEETING_ORDER[step]){step++; if(step===MEETING_ORDER.length){closeOv();giveBadge('b1',()=>say([['회의 도우미','잘했어요! 회의는 순서를 지켜야 모두의 생각을 고루 담을 수 있어요.'],['','탁자 앞에 열쇠가 나타났어요!']]));} else draw();}
+      else {b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),300);const h=$('hint');h.style.display='block';h.textContent='힌트: '+MEETING_HINT[step];}
+    });
+  }
+  draw();
+}
+
+function runQuiz(title,qs,done,fixed){
+  let i=0;
+  function draw(){
+    const q=qs[i]; const opts=fixed?q.o.map((t,k)=>[t,k]):shuffle(q.o.map((t,k)=>[t,k]));
+    openOv(`<h2>${title} (${i+1}/${qs.length})</h2><p><b>${q.q}</b></p>
+      ${opts.map(([t,k])=>`<button class="opt" data-k="${k}">${t}</button>`).join('')}
+      <div class="exp" id="exp"></div><div id="nb"></div>`);
+    let answered=false;
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(answered)return; answered=true; const k=+b.dataset.k; const ok=k===q.a;
+      b.classList.add(ok?'right':'wrong');
+      const ex=$('exp');ex.style.display='block';ex.innerHTML=(ok?'<b>정답이에요!</b> ':'<b>아쉬워요.</b> ')+q.e;
+      $('nb').innerHTML=ok?`<button class="big">${i+1<qs.length?'다음 문제':'완료!'}</button>`:`<button class="big gold">다시 풀기</button>`;
+      $('nb').firstChild.onclick=()=>{ if(ok){i++; if(i<qs.length)draw(); else {closeOv();done();}} else draw(); };
+    });
+  }
+  draw();
+}
+
+function paperHTML(){
+  return `<h2>비밀번호 종이 · 마을 투표 결과표</h2>
+    <p>마을 놀이터의 이름을 주민 투표로 정했어요.</p>
+    <table class="vote"><tr><th>놀이터 이름</th><th>표 수</th></tr>
+    <tr><td>무지개 놀이터</td><td>12표</td></tr><tr><td>햇살 놀이터</td><td>8표</td></tr><tr><td>별빛 놀이터</td><td>4표</td></tr></table>
+    <p style="background:#fff4c9;padding:8px 12px;border-radius:8px">🔑 <b>비밀번호 만드는 법</b><br>
+    ① 다수결로 뽑힌 이름의 표 수 (두 자리)<br>② 투표한 사람 모두의 수 (두 자리)<br>①과 ②를 차례로 이어 쓰면 네 자리 비밀번호가 돼요.</p>`;
+}
+function showPaper(cb){openOv(paperHTML()+`<button class="big" id="pc">닫기</button>`);$('pc').onclick=()=>{closeOv();if(cb)cb();};}
+
+function openKeypad(){
+  let code='';
+  function draw(msg){
+    openOv(`<h2>3스테이지 비밀번호 문</h2><p>비밀번호 종이를 보고 네 자리 비밀번호를 넣으세요.</p>
+      <div class="code">${(code+'____').slice(0,4)}</div>
+      <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="del">⌫</button><button data-n="0">0</button><button data-n="ok">확인</button></div>
+      <p style="text-align:center;color:#d04a3f">${msg||''}</p>
+      <div style="text-align:center"><button class="big gold" id="sp">종이 보기</button> <button class="big" id="kc" style="background:#888">나가기</button></div>`);
+    document.querySelectorAll('.keypad button').forEach(b=>b.onclick=()=>{
+      const n=b.dataset.n;
+      if(n==='del')code=code.slice(0,-1);
+      else if(n==='ok'){ if(code==='1224'){closeOv();S.codeOK=true;say([['','문이 열렸어요! 다수결로 뽑힌 무지개 놀이터 12표, 투표한 사람은 12+8+4=24명이었어요.']],()=>go('s3',7,9));return;} else {code='';draw('비밀번호가 틀렸어요. 종이를 다시 살펴봐요.');return;} }
+      else if(code.length<4)code+=n;
+      draw();
+    });
+    $('sp').onclick=()=>{openOv(paperHTML()+`<button class="big" id="pb">비밀번호 넣으러 가기</button>`);$('pb').onclick=()=>draw();};
+    $('kc').onclick=()=>{closeOv();S.px=5*T+T/2;S.py=2*T+T/2;S.touched='door3';};
+  }
+  draw();
+}
+
+function giveBadge(id,cb){
+  S.badges.add(id); const b=BADGES.find(x=>x.id===id);
+  openOv(`<div style="text-align:center"><div style="font-size:54px">🏅</div><h2>'${b.name}' 배지를 얻었어요!</h2><p>${b.desc}</p><button class="big" id="bc">좋아요!</button></div>`);
+  $('bc').onclick=()=>{closeOv();if(cb)cb();};
+}
+function badgeList(){return `<div class="badges">${BADGES.map(b=>`<div class="badge ${S.badges.has(b.id)?'':'off'}"><b>🏅 ${b.name}</b><span>${S.badges.has(b.id)?b.desc:'아직 얻지 못했어요'}</span></div>`).join('')}</div>`;}
+$('badgeBtn').onclick=()=>{ if(S.busy||dlg.open)return; openOv(`<h2>나의 민주주의 배지</h2>${badgeList()}<button class="big" id="bl">닫기</button>`);$('bl').onclick=closeOv;};
+
+function victory(){
+  openOv(`<div class="title">🎉 공장을 깨웠어요!</div>
+    <p style="text-align:center">주민들이 함께 의논하고 투표해서 공장을 다시 돌렸어요.<br>탐험하며 모은 민주주의 배지예요.</p>
+    ${badgeList()}
+    <p style="background:#eef3ff;padding:8px 12px;border-radius:8px"><b>오늘의 한 문장</b><br>마을 일은 한 사람이 혼자 정하지 않고, 주민 모두가 참여해 함께 정하고 책임질 때 더 많은 사람이 받아들일 수 있어요.</p>
+    <div style="text-align:center"><button class="big" id="again">처음부터 다시 하기</button></div>`);
+  $('again').onclick=()=>location.reload();
+}
+
+// ================== 위쪽 안내 ==================
+function goalText(){
+  const b=S.badges;
+  if(S.scene==='s2'&&!S.monsterGone) return '주민의 목소리를 모아 혼자정해 대왕에게 가요 ('+S.voices.size+'/5)';
+  if(!b.has('b1')) return '1스테이지 건물에 들어가 회의 미션을 풀어요';
+  if(!S.key) return '회의실에 나타난 열쇠를 주워요';
+  if(!S.monsterGone) return '열쇠로 2스테이지 문을 열어요';
+  if(!S.paper) return '대왕이 떨어뜨린 종이를 주워요';
+  if(!S.codeOK) return '3스테이지 문에 비밀번호를 넣어요';
+  if(!S.s3clear) return '퀴즈 돌의 어려운 퀴즈를 풀어요';
+  if(S.scene==='s3') return '[이동] 칸으로 가요';
+  if(!S.s4clear) return '엄청 어려운 퀴즈를 풀어요';
+  if(S.scene==='s4') return '[이동] 칸으로 가요';
+  if(S.scene==='spawn2') return '길을 따라 공장으로 들어가요';
+  if(!S.factoryOn) return S.heard.size<3?'주민 세 명의 이야기를 들어요 ('+S.heard.size+'/3)':'회의 기계로 가서 함께 정해요';
+  return '공장이 다시 돌아가요!';
+}
+function updateTop(){
+  $('stageName').textContent=SCENES[S.scene].name;
+  $('goal').textContent='할 일: '+goalText();
+  $('badgeBtn').textContent='배지 '+S.badges.size+'/5';
+  let inv='';
+  if(S.key&&!S.monsterGone)inv+='<span class="item">🔑 열쇠</span>';
+  if(S.paper&&!S.codeOK)inv+='<button class="btn-s" id="paperBtn">📄 종이</button>';
+  $('inv').innerHTML=inv;
+  if($('paperBtn'))$('paperBtn').onclick=()=>{if(!S.busy&&!dlg.open)showPaper();};
+}
+
+// ================== 화면 크기 ==================
+function fit(){
+  const w=box.clientWidth, h=box.clientHeight;
+  const portrait = h > w*1.15;
+  box.classList.toggle('portrait',portrait);
+  const s = portrait ? Math.min(w/480,(h*0.62)/352) : Math.min(w/480,h/352);
+  cv.style.width=Math.floor(480*s)+'px'; cv.style.height=Math.floor(352*s)+'px';
+}
+addEventListener('resize',fit); addEventListener('orientationchange',()=>setTimeout(fit,200));
+
+// ================== 시작 ==================
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render();requestAnimationFrame(loop);}
+function start(){
+  fit();updateTop();
+  openOv(`<div class="title">민주주의 탐험대</div>
+    <p style="text-align:center;font-size:20px;font-weight:800;color:#5f3fa8">멈춘 공장을 깨워라!</p>
+    <p>우리 마을의 공장이 멈췄어요. 공장을 다시 돌릴지는 누가, 어떻게 정해야 할까요?</p>
+    <p>네 개의 스테이지를 지나며 <b>민주주의 배지 다섯 개</b>를 모으고, 마지막에 주민 회의로 공장을 깨워 보세요.</p>
+    <p style="font-size:15px;color:#555">움직이기: 화면 아무 곳이나 누른 채 손가락을 밀어요 (키보드는 방향키). 사람이나 물건에 다가가면 이야기가 시작돼요.</p>
+    <div style="text-align:center"><button class="big" id="go">탐험 시작!</button></div>
+    <p class="sub">설계: 4학년 학생 · 창조해 봐! 활동</p>`);
+  $('go').onclick=()=>{closeOv();say([['','여기는 스폰 지점이에요. 위쪽 [할 일]을 보며 1스테이지 건물로 가 보세요!']]);};
+  requestAnimationFrame(loop);
+}
+start();
+</script>
+</body>
+</html>

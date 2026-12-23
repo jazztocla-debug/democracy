@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>열여섯 왕국 — 나와 닮은 나라 찾기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gothic+A1:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#1B1033; --night2:#2A1A4A; --panel:#F3E4C4; --panel2:#E3CFA6;
+  --ink:#241634; --gold:#F2C230; --ember:#E8552D; --moss:#4FBE8E; --sky:#6BB6E8;
+  --disp:"Jua","Apple SD Gothic Neo",sans-serif;
+  --body:"Gothic A1","Apple SD Gothic Neo",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:#F3E9FF;font-family:var(--body);line-height:1.65}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(2px 2px at 12% 18%, rgba(255,255,255,.7) 50%, transparent 51%),
+   radial-gradient(2px 2px at 78% 9%, rgba(255,255,255,.5) 50%, transparent 51%),
+   radial-gradient(2px 2px at 34% 62%, rgba(255,255,255,.35) 50%, transparent 51%),
+   radial-gradient(2px 2px at 89% 74%, rgba(255,255,255,.5) 50%, transparent 51%),
+   radial-gradient(2px 2px at 55% 33%, rgba(255,255,255,.4) 50%, transparent 51%),
+   radial-gradient(120% 80% at 50% -10%, #3A2266 0%, #1B1033 60%, #120A24 100%);}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:22px 16px 70px}
+svg{image-rendering:pixelated;shape-rendering:crispEdges}
+
+.top{display:flex;align-items:center;gap:10px;margin-bottom:20px;font-family:var(--disp);font-size:15px;color:var(--gold)}
+.top .r{margin-left:auto;font-family:var(--body);font-size:12px;color:#B8A6D8;font-weight:700}
+
+h1{font-family:var(--disp);font-size:clamp(30px,7vw,46px);line-height:1.22;margin:0 0 14px;color:#fff;font-weight:400}
+h2{font-family:var(--disp);font-size:23px;margin:0 0 10px;font-weight:400}
+h3{font-family:var(--disp);font-size:16px;margin:20px 0 6px;color:var(--ember);font-weight:400}
+p{margin:0 0 13px}
+.lede{font-size:16px;color:#E5DAFA}
+.small{font-size:13.5px;color:#B8A6D8}
+
+/* 픽셀 테두리 패널 */
+.pane{background:var(--night2);padding:18px;margin:18px 0;
+  box-shadow:0 -5px 0 0 var(--night2),0 5px 0 0 var(--night2),-5px 0 0 0 var(--night2),5px 0 0 0 var(--night2),
+             0 -10px 0 0 #6B4FA8,0 10px 0 0 #6B4FA8,-10px 0 0 0 #6B4FA8,10px 0 0 0 #6B4FA8;
+  margin-left:10px;margin-right:10px}
+.scroll{background:var(--panel);color:var(--ink);padding:22px;margin:10px 10px 0;
+  box-shadow:0 -5px 0 0 var(--panel),0 5px 0 0 var(--panel),-5px 0 0 0 var(--panel),5px 0 0 0 var(--panel),
+             0 -10px 0 0 #A5763A,0 10px 0 0 #A5763A,-10px 0 0 0 #A5763A,10px 0 0 0 #A5763A}
+.scroll h2,.scroll h1{color:var(--ink)}
+.scroll h3{color:#9A4B1E}
+.scroll .small{color:#5A4A38}
+
+/* 버튼 */
+.btn{font-family:var(--disp);font-size:18px;border:none;cursor:pointer;background:var(--gold);color:var(--ink);
+  padding:13px 24px;box-shadow:0 -4px 0 0 var(--gold),0 4px 0 0 var(--gold),-4px 0 0 0 var(--gold),4px 0 0 0 var(--gold),
+  0 6px 0 0 #A5763A;transition:transform .07s}
+.btn:active{transform:translateY(3px)}
+.btn.ghost{background:#3D2A66;color:#F3E9FF;box-shadow:0 -4px 0 0 #3D2A66,0 4px 0 0 #3D2A66,-4px 0 0 0 #3D2A66,4px 0 0 0 #3D2A66,0 6px 0 0 #241634}
+.btn:focus-visible{outline:3px solid var(--ember);outline-offset:6px}
+.row{display:flex;gap:22px;flex-wrap:wrap;margin-top:26px;padding:0 6px}
+
+/* 문항 */
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.pips{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+.pip{width:14px;height:14px;background:#3D2A66}
+.pip.on{background:var(--gold)}
+.cnt{font-family:var(--disp);font-size:14px;color:var(--gold)}
+.qart{display:grid;place-items:center;padding:6px 0 12px}
+.qart svg{width:150px;height:auto}
+.q{font-family:var(--disp);font-size:clamp(20px,4.8vw,26px);line-height:1.45;text-align:center;color:#fff;margin-bottom:18px}
+.picks{display:grid;gap:12px}
+.pick{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;text-align:left;
+  background:#3D2A66;color:#F3E9FF;font-family:var(--body);font-weight:700;font-size:15.5px;line-height:1.5;
+  border:none;padding:15px 16px;cursor:pointer;
+  box-shadow:0 -4px 0 0 #3D2A66,0 4px 0 0 #3D2A66,-4px 0 0 0 #3D2A66,4px 0 0 0 #3D2A66,0 0 0 4px #6B4FA8;
+  transition:background .1s}
+.pick:hover{background:#513A85}
+.pick .n{font-family:var(--disp);color:var(--gold);font-size:19px;text-align:center}
+.pick:focus-visible{outline:3px solid var(--ember);outline-offset:8px}
+.back{background:none;border:none;color:#B8A6D8;font-family:var(--body);font-size:13px;cursor:pointer;margin-top:16px;padding:8px 4px}
+
+/* 결과 */
+.crest{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center}
+.crest svg{width:120px;height:auto}
+.tag{display:inline-block;background:var(--ink);color:var(--gold);font-family:var(--disp);
+  font-size:13px;padding:3px 10px;margin-bottom:6px}
+.kname{font-family:var(--disp);font-size:clamp(25px,5.6vw,34px);line-height:1.2;margin:0 0 4px}
+.kline{font-size:14.5px;color:#5A4A38}
+.mapwrap svg{width:100%;height:auto}
+.grid16{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;margin-top:8px}
+.tile{background:#2A1A4A;border:none;color:#F3E9FF;padding:12px 8px;cursor:pointer;text-align:center;
+  box-shadow:0 0 0 3px #4A3480;font-family:var(--body)}
+.tile:hover{background:#3D2A66;box-shadow:0 0 0 3px var(--gold)}
+.tile.me{box-shadow:0 0 0 4px var(--ember);background:#4A2A4A}
+.tile svg{width:64px;height:auto}
+.tile .n{font-family:var(--disp);font-size:14px;margin-top:4px;line-height:1.25}
+.tile .s{font-size:11px;color:#B8A6D8}
+ul.t{margin:0 0 12px;padding-left:20px}
+ul.t li{margin-bottom:5px}
+.foot{margin-top:34px;font-size:12.5px;color:#9A88BC;padding:0 10px}
+@media (max-width:520px){.crest{grid-template-columns:1fr;justify-items:center;text-align:center}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">열여섯 왕국<span class="r">정하는 방법이 다른 나라들</span></div>
+  <div id="app"></div>
+</div>
+
+<script>
+/* ══════════ 도트 그림 엔진 ══════════ */
+const PAL={k:"#241634",w:"#F6F0DE",y:"#F2C230",o:"#E8873A",r:"#D4453C",b:"#4A8FD4",
+  g:"#4FBE8E",n:"#8A5A2B",p:"#9B6FD4",s:"#9AA7B4",d:"#5C6B7A",f:"#F2C9A0",e:"#E8552D"};
+function px(rows,extra){
+  const pal=Object.assign({},PAL,extra||{});
+  const h=rows.length,w=rows[0].length;let out="";
+  for(let y=0;y<h;y++){
+    let x=0;
+    while(x<w){
+      const c=rows[y][x];
+      if(c==="."){x++;continue;}
+      let len=1;while(x+len<w&&rows[y][x+len]===c)len++;
+      out+=`<rect x="${x}" y="${y}" width="${len}" height="1" fill="${pal[c]||"#f0f"}"/>`;
+      x+=len;
+    }
+  }
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-hidden="true">${out}</svg>`;
+}
+
+/* ══════════ 문항용 도트 그림 ══════════ */
+const S={
+crowd:[
+"................",
+"..k..........k..",
+"..k...kkkk...k..",
+"..k..kffffk..k..",
+"..kk.kfkkfk.kk..",
+"...kkkffffkkk...",
+"....kkkkkkkk....",
+".....kbbbbk.....",
+"....kbbbbbbk....",
+"....kbbbbbbk....",
+"....kbbbbbbk....",
+".....kbk.kbk....",
+".....kbk.kbk....",
+".....kkk.kkk....",
+"................",
+"................"],
+ballot:[
+"................",
+"......kkkk......",
+".....kwwwwk.....",
+".....kwrwwk.....",
+".....kwwrwk.....",
+".....kwwwwk.....",
+"....kkkkkkkk....",
+"...kbbbbbbbbk...",
+"...kbkkkkkkbk...",
+"...kbbbbbbbbk...",
+"...kbbbbbbbbk...",
+"...kbbbbbbbbk...",
+"...kbbbbbbbbk...",
+"...kkkkkkkkkk...",
+"................",
+"................"],
+scrolls:[
+"................",
+"....kkkkkkkk....",
+"...kwwwwwwwwk...",
+"...kwkkkkkkwk...",
+"...kwwwwwwwwk...",
+"...kwkkkkkkwk...",
+"...kwwwwwwwwk...",
+"....kkkkkkkk....",
+"..kkkkkkkkkkkk..",
+".kwwwwwwwwwwwwk.",
+".kwkkkkkkkkkkwk.",
+".kwwwwwwwwwwwwk.",
+".kwkkkkkkkkkkwk.",
+".kwwwwwwwwwwwwk.",
+"..kkkkkkkkkkkk..",
+"................"],
+dragon:[
+"................",
+"..........kkkk..",
+".........krrrrk.",
+"........krrrrrk.",
+"........krykrrk.",
+"kk.....krrrrrrk.",
+"krk...krrrrkkk..",
+"krrkkkrrrrk.....",
+".krrrrrrrk......",
+"..krrrrrrk......",
+"..krrkkrrrk.....",
+".krrk..krrrk....",
+".kk.....krrrk...",
+"..........kkk...",
+"................",
+"................"],
+crown:[
+"................",
+"................",
+"..k.........k...",
+"..ky.......yk...",
+"..kyk..k..kyk...",
+"..kykkkykkkyk...",
+"..kyyyyyyyyyk...",
+"..kyryyryyryk...",
+"..kyyyyyyyyyk...",
+"..kkkkkkkkkkk...",
+"................",
+"....kkkkkkkk....",
+"...kwwwwwwwwk...",
+"...kwkkkkkkwk...",
+"...kwwwwwwwwk...",
+"....kkkkkkkk...."],
+keys:[
+"................",
+"..kkk.....kkk...",
+".kyyyk...kyyyk..",
+".kykyk...kykyk..",
+".kyyyk...kyyyk..",
+"..kyk.....kyk...",
+"..kyk.....kyk...",
+"..kykk....kykk..",
+"..kyyk....kyyk..",
+"..kyk.....kyk...",
+"..kykk....kykk..",
+"..kyyk....kyyk..",
+"..kkk.....kkk...",
+"................",
+"................",
+"................"],
+bread:[
+"................",
+"................",
+"....kkkkkkkk....",
+"..kknnnnnnnnkk..",
+".knnnnnnnnnnnnk.",
+".knnwnnnwnnnwnk.",
+".knnnnnnnnnnnnk.",
+".knnnnnnnnnnnnk.",
+".knnnnnnnnnnnnk.",
+"..knnnnnnnnnnk..",
+"...kkkkkkkkkk...",
+"................",
+"................",
+"................",
+"................",
+"................"],
+chest:[
+"................",
+"................",
+"...kkkkkkkkkk...",
+"..knnnnnnnnnnk..",
+"..knyyyyyyyynk..",
+"..knnnnnnnnnnk..",
+".kkkkkkkkkkkkkk.",
+".knnnnkyykknnnk.",
+".knnnnkyykknnnk.",
+".knnnnnnnnnnnnk.",
+".knnnnnnnnnnnnk.",
+".knnnnnnnnnnnnk.",
+".kkkkkkkkkkkkkk.",
+"................",
+"................",
+"................"],
+coins:[
+"................",
+"................",
+".......kkk......",
+"......kyyyk.....",
+"......kykyk.....",
+"......kyyyk.....",
+"...kkk.kkk.kkk..",
+"..kyyykkkkkyyyk.",
+"..kykykyyykykyk.",
+"..kyyykykykyyyk.",
+"...kkkkyyykkkk..",
+".......kkk......",
+"................",
+"................",
+"................",
+"................"],
+festival:[
+"................",
+"....k...........",
+"....kyyyyyyyk...",
+"....kyrrrrryk...",
+"....kyyyyyyyk...",
+"....kyrrrrryk...",
+"....kyyyyyyk....",
+"....kyyyyyk.....",
+"....kyyyyk......",
+"....k...........",
+"....k...........",
+"....k...........",
+"....k...........",
+"...kkk..........",
+"..kkkkk.........",
+"................"],
+speech:[
+"................",
+"..kkkkkkkkkk....",
+".kwwwwwwwwwwk...",
+".kwkkkwkkkwwk...",
+".kwwwwwwwwwwk...",
+".kwkkkwkkkwwk...",
+".kwwwwwwwwwwk...",
+".kkwwwwwwwwkk...",
+"...kkwkkkkkk....",
+".....kk.........",
+"..........kkkk..",
+".........kwwwwk.",
+".........kwkkwk.",
+".........kwwwwk.",
+"..........kkkk..",
+"................"],
+village:[
+"................",
+"......k.........",
+".....kkk........",
+"....kkkkk.......",
+"...kkrrrkk......",
+"..kkrrrrrkk.....",
+"..knnnnnnnk.....",
+"..knwwnwwnk.....",
+"..knnnnnnnk.....",
+"........kkkkk...",
+".......kkrrrkk..",
+"......kkrrrrrkk.",
+"......knnnnnnnk.",
+"......knwwnwwnk.",
+"......knnnnnnnk.",
+"................"],
+portal:[
+"................",
+"......pppp......",
+"....ppwwwwpp....",
+"...pwwyyyywwp...",
+"..pwyyywwyyywp..",
+"..pwyywwwwyywp..",
+".pwyyw.kk.wyywp.",
+".pwyw.kffk.wywp.",
+".pwyw.kffk.wywp.",
+".pwyyw.kk.wyywp.",
+"..pwyywwwwyywp..",
+"..pwyyywwyyywp..",
+"...pwwyyyywwp...",
+"....ppwwwwpp....",
+"......pppp......",
+"................"]
+};
+
+/* ══════════ 왕국 문장(도트 자동 생성) ══════════ */
+function crest(code){
+  const [a,b,c,d]=code.split("");
+  const A=(b==="L")?((c==="M")?"#4A8FD4":"#4FBE8E"):((c==="M")?"#E8873A":"#D4453C");
+  const G=Array.from({length:16},()=>Array(16).fill("."));
+  const set=(x,y,ch)=>{if(x>=0&&x<16&&y>=0&&y<16)G[y][x]=ch;};
+  const rect=(x,y,w,h,ch)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,ch);};
+
+  if(d==="G"){ // 공동체 — 꽉 찬 테두리
+    rect(0,0,16,1,"A");rect(0,15,16,1,"A");rect(0,0,1,16,"A");rect(15,0,1,16,"A");
+  } else {      // 개인 — 네 모서리만
+    [[0,0],[13,0],[0,13],[13,13]].forEach(([x,y])=>{rect(x,y,3,1,"A");rect(x,y,1,3,"A");});
+    [[13,0],[13,13]].forEach(([x,y])=>{rect(x,y,3,1,"A");rect(x+2,y,1,3,"A");});
+    rect(0,15,3,1,"A");rect(13,15,3,1,"A");rect(0,13,1,3,"A");rect(15,13,1,3,"A");
+  }
+  if(a==="D"){ // 직접 — 손 든 사람 셋
+    [2,7,12].forEach(x=>{set(x,3,"y");set(x-1,4,"y");set(x+1,4,"y");rect(x,4,1,2,"y");});
+  } else {     // 대의 — 왕관 하나
+    rect(5,3,7,1,"y");set(5,2,"y");set(8,2,"y");set(11,2,"y");rect(5,4,7,1,"y");
+  }
+  if(b==="L"){ // 견제 — 기둥 셋
+    rect(3,7,2,6,"A");rect(7,7,2,6,"A");rect(11,7,2,6,"A");rect(3,6,10,1,"y");
+  } else {     // 집중 — 탑 하나
+    rect(6,7,4,6,"A");rect(7,6,2,1,"A");rect(5,12,6,1,"A");set(7,5,"y");set(8,5,"y");
+  }
+  if(c==="M"){ // 시장 — 나뉜 밑단
+    rect(2,13,2,1,"y");rect(6,13,2,1,"y");rect(10,13,2,1,"y");
+  } else {     // 공유 — 이어진 띠
+    rect(2,13,12,1,"y");
+  }
+  return px(G.map(r=>r.join("")),{A:A});
+}
+
+/* ══════════ 열여섯 왕국 ══════════ */
+const K={
+DLMI:{n:"손든광장 자유국",s:"손든광장",tag:"직접민주주의",
+ w:"종을 울리면 온 백성이 광장에 모여 손을 든다. 왕은 없고 규칙이 가장 높다. 가게는 각자 열고 값도 각자 정한다.",
+ up:"내가 손을 들어 정한 일이라 결과를 받아들이기 쉽다.",
+ dn:"매번 다 모이려면 시간이 아주 많이 든다.",
+ re:"직접민주주의. 스위스에서는 지금도 큰일을 국민투표로 정한다."},
+DLMG:{n:"모닥불 마을연합",s:"모닥불",tag:"직접민주주의",
+ w:"저녁마다 모닥불 앞에 마을 사람이 다 모인다. 마을 일에는 누구나 손을 보태야 한다.",
+ up:"서로를 잘 알아서 도움이 빠르다.",
+ dn:"모두가 보는 앞에서 혼자 반대하기가 어렵다.",
+ re:"참여민주주의. 마을 총회나 주민참여예산이 이 방식이다."},
+DLEI:{n:"일곱대장간 조합국",s:"대장간",tag:"직접민주주의",
+ w:"대장간과 밭을 일하는 사람들이 함께 갖는다. 정할 일은 조합원이 직접 정하고, 떠나고 싶으면 언제든 떠난다.",
+ up:"일하는 사람이 자기 일을 스스로 정한다.",
+ dn:"회의가 길어져서 결정이 느려진다.",
+ re:"협동조합. 스페인 몬드라곤이 이렇게 운영된다."},
+DLEG:{n:"한솥밥 공동마을",s:"한솥밥",tag:"직접민주주의",
+ w:"밭도 창고도 함께 갖고 밥도 함께 먹는다. 무엇을 심을지도 다 같이 정한다.",
+ up:"굶는 사람이 생기지 않는다.",
+ dn:"마을이 커지면 이 방법으로는 정하기 어렵다.",
+ re:"공동체 사회주의. 이스라엘의 키부츠 같은 마을이 있다."},
+DCMI:{n:"번개용사 위임국",s:"번개용사",tag:"강한 지도자",
+ w:"백성이 직접 뽑은 용사에게 커다란 힘을 몰아준다. 급하면 회의도 재판도 건너뛴다.",
+ up:"결정이 번개처럼 빠르다.",
+ dn:"용사가 잘못 정해도 되돌릴 방법이 없다.",
+ re:"뽑는 절차는 있지만 서로 막아 주는 장치가 사라진 정치. 권위주의로 기운다."},
+DCMG:{n:"큰소리 다수국",s:"큰소리",tag:"다수결만 남은 민주주의",
+ w:"손을 많이 든 쪽이 곧 법이다. 진 쪽의 사정은 따로 챙기지 않는다.",
+ up:"정하는 것이 빠르고 분명하다.",
+ dn:"늘 지는 사람이 정해져 있으면 그 사람은 갈 곳이 없다.",
+ re:"다수의 횡포. 다수결을 방법이 아니라 정답으로 쓸 때 생긴다."},
+DCEI:{n:"횃불혁명 인민국",s:"횃불",tag:"혁명 정치",
+ w:"성을 무너뜨린 사람들이 세운 나라다. 모두의 뜻 앞에서는 낡은 규칙도 멈춘다.",
+ up:"잘못된 특권을 빠르게 걷어낸다.",
+ dn:"'모두의 뜻'을 누가 대신 말하느냐를 두고 다투게 된다.",
+ re:"혁명기의 급진 정치. 프랑스혁명 때 실제로 있었다."},
+DCEG:{n:"망치평의회 노동국",s:"망치회",tag:"공산주의",
+ w:"일터마다 평의회를 두고 그 평의회가 나라를 굴린다. 대표가 마음에 안 들면 바로 불러 내린다.",
+ up:"일터에서부터 정하는 힘을 갖는다.",
+ dn:"위쪽 권력이 평의회를 삼키면 이름만 남는다.",
+ re:"평의회 공산주의. 20세기 초 노동자 평의회 운동에서 나왔다."},
+RLMI:{n:"세기둥 의회왕국",s:"세기둥",tag:"대의민주주의",
+ w:"백성이 의원을 뽑는다. 나라의 힘을 세 기둥으로 나누어 서로 지켜본다. 장사는 각자 자유롭게 한다.",
+ up:"나쁜 지도자를 선거로 갈아 치울 수 있다.",
+ dn:"돈과 힘을 가진 쪽 목소리가 커지기 쉽다.",
+ re:"자유민주주의. 미국·영국을 비롯한 많은 나라가 이 방식이다."},
+RLMG:{n:"원탁조합 왕국",s:"원탁",tag:"대의민주주의",
+ w:"상인 대표, 장인 대표, 농부 대표가 원탁에 앉아 미리 의논한 뒤에 정한다.",
+ up:"싸움이 적고 정한 일이 오래 지켜진다.",
+ dn:"원탁에 자리가 없는 사람은 빠지게 된다.",
+ re:"사회적 시장경제. 독일에서 회사와 노동자가 함께 결정에 참여한다."},
+RLEI:{n:"따뜻한샘 복지국",s:"따뜻샘",tag:"대의민주주의",
+ w:"세금으로 모두의 바닥을 받쳐 준다. 그 위에서 어떻게 살지는 각자 고른다.",
+ up:"먹고살 걱정이 줄어 하고 싶은 일을 고르기 쉽다.",
+ dn:"세금을 많이 내야 한다.",
+ re:"사회자유주의. 북유럽 나라들이 여기에 가깝다."},
+RLEG:{n:"나눔곳간 의회국",s:"나눔곳간",tag:"사회민주주의",
+ w:"뽑힌 의원들이 곳간을 열어 크게 나눈다. 일하는 사람들의 단체도 회의에 함께 들어간다.",
+ up:"가진 것의 차이가 너무 벌어지지 않는다.",
+ dn:"나라 살림이 커져서 돈이 많이 든다.",
+ re:"사회민주주의. 스웨덴 같은 복지국가가 이 길을 걸었다."},
+RCMI:{n:"검은성 개발제국",s:"검은성",tag:"권위주의",
+ w:"시장은 활짝 열려 장사가 잘된다. 그러나 나라 일은 성 안에서만 정하고 백성에게 묻지 않는다.",
+ up:"짧은 시간에 부자 나라가 되기도 한다.",
+ dn:"말할 자유도, 뽑을 자유도 없다.",
+ re:"권위주의. 20세기 후반 여러 나라에서 나타났다."},
+RCMG:{n:"쇠사슬 결속제국",s:"쇠사슬",tag:"권위주의",
+ w:"상인도 장인도 모두 나라가 만든 조합에 넣어 한 방향으로 이끈다.",
+ up:"흩어진 힘을 한곳으로 모을 수 있다.",
+ dn:"조합이 나라의 도구가 되어 반대할 곳이 사라진다.",
+ re:"국가 조합주의. 20세기 유럽 여러 나라에서 있었다."},
+RCEI:{n:"계획탑 배급국",s:"계획탑",tag:"공산주의",
+ w:"높은 탑에서 빵을 몇 개 구울지까지 계획한다. 만든 것은 사람들에게 나누어 준다.",
+ up:"굶는 사람을 없애려고 만든 방식이다.",
+ dn:"탑에서 모든 것을 알 수 없어 계획이 자주 어긋난다.",
+ re:"계획경제. 20세기에 여러 나라가 시도했다."},
+RCEG:{n:"하나깃발 제국",s:"하나깃발",tag:"전체주의",
+ w:"하나의 깃발이 부를 노래, 읽을 책, 할 일까지 정한다. 다른 깃발은 들 수 없다.",
+ up:"온 나라가 한 번에 같은 방향으로 움직인다.",
+ dn:"반대할 수 없으니 잘못을 고칠 방법도 없다. 실제 역사에서 큰 피해가 있었다.",
+ re:"전체주의. 20세기에 있었던 방식이다."}
+};
+
+/* ══════════ 문항 12개 ══════════ */
+const Q=[
+{ax:0,art:"crowd",q:"마을에 다리를 새로 놓기로 했다.\n누가 정할까?",
+ a:["마을 사람 전부가 광장에 모여 손을 든다","마을 사람이 뽑은 대표 다섯이 정한다"]},
+{ax:0,art:"ballot",q:"나라에 큰일이 생겼다.\n어떻게 정할까?",
+ a:["온 백성이 한 사람씩 투표한다","뽑힌 의원들이 회의를 열어 정한다"]},
+{ax:0,art:"scrolls",q:"정할 일이 하루에 열 개씩 쏟아진다!",
+ a:["그래도 그때마다 다 같이 모인다","맡은 사람이 정하고 알려 준다"]},
+
+{ax:1,art:"dragon",q:"용이 나타났다. 아주 급하다!",
+ a:["급해도 회의를 열고 정한다","왕이 먼저 정하고 나중에 설명한다"]},
+{ax:1,art:"crown",q:"왕이 나라의 규칙을 어겼다.",
+ a:["왕도 규칙 아래에 있으니 벌을 받는다","왕이니까 규칙을 바꿀 수 있다"]},
+{ax:1,art:"keys",q:"나라의 열쇠를 몇 개로 만들까?",
+ a:["셋으로 나눠 서로 지켜보게 한다","하나로 만들어 왕이 갖는다"]},
+
+{ax:2,art:"bread",q:"마을에 빵집을 연다면?",
+ a:["각자 가게를 열고 값도 각자 정한다","마을 빵집에서 구워 똑같이 나눈다"]},
+{ax:2,art:"chest",q:"동굴에서 보물 상자를 찾았다!",
+ a:["찾은 사람이 갖는다","마을 창고에 넣고 함께 나눈다"]},
+{ax:2,art:"coins",q:"어떤 용사가 아주 큰 부자가 되었다.",
+ a:["열심히 했으니 그대로 두면 된다","많이 가진 만큼 더 내놓아야 한다"]},
+
+{ax:3,art:"festival",q:"한 사람이 마을 축제에 나가기 싫다고 한다.",
+ a:["싫으면 안 나가도 된다","마을 사람이면 나와야 한다"]},
+{ax:3,art:"speech",q:"모두 정한 일을 혼자 크게 반대하는 사람이 있다.",
+ a:["시끄러워도 말할 자유는 지켜 준다","정한 일을 흔들면 막아야 한다"]},
+{ax:3,art:"village",q:"'우리 마을'이라는 말은 어느 쪽에 가까울까?",
+ a:["나 하나하나가 모여서 생긴 이름","내가 태어나기 전부터 있던 이름"]}
+];
+const POLE=[["D","R"],["L","C"],["M","E"],["I","G"]];
+const AXIS=[
+ {t:"누가 정하나",l:"다 같이",r:"뽑은 대표"},
+ {t:"힘은 어디에",l:"나눠서",r:"한곳에"},
+ {t:"어떻게 갖나",l:"각자",r:"함께"},
+ {t:"누가 먼저",l:"한 사람",r:"모두"}
+];
+
+/* ══════════ 지도 ══════════ */
+function worldMap(me){
+  const W=560,P=56,C=(W-P*2)/4;
+  const col=c=>(c[1]==="L"?0:2)+(c[0]==="D"?0:1);
+  const row=c=>(c[2]==="M"?0:2)+(c[3]==="I"?0:1);
+  let cells="";
+  Object.keys(K).forEach(code=>{
+    const x=P+col(code)*C,y=P+row(code)*C,m=code===me;
+    cells+=`<rect x="${x+3}" y="${y+3}" width="${C-6}" height="${C-6}"
+      fill="${m?"#E8552D":"rgba(255,255,255,.07)"}" stroke="${m?"#F2C230":"rgba(243,228,196,.28)"}" stroke-width="${m?3:1}"/>
+      <text x="${x+C/2}" y="${y+C/2+5}" text-anchor="middle" font-family="Jua, sans-serif" font-size="14"
+      fill="${m?"#fff":"rgba(243,228,196,.85)"}">${K[code].s}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="열여섯 왕국 지도">
+   <rect x="${P}" y="${P}" width="${C*2}" height="${C*2}" fill="rgba(74,143,212,.15)"/>
+   <rect x="${P+C*2}" y="${P}" width="${C*2}" height="${C*2}" fill="rgba(232,135,58,.15)"/>
+   <rect x="${P}" y="${P+C*2}" width="${C*2}" height="${C*2}" fill="rgba(79,190,142,.15)"/>
+   <rect x="${P+C*2}" y="${P+C*2}" width="${C*2}" height="${C*2}" fill="rgba(212,69,60,.15)"/>
+   ${cells}
+   <line x1="${P}" y1="${P+C*2}" x2="${W-P}" y2="${P+C*2}" stroke="#F2C230" stroke-width="3"/>
+   <line x1="${P+C*2}" y1="${P}" x2="${P+C*2}" y2="${W-P}" stroke="#F2C230" stroke-width="3"/>
+   <g font-family="Jua, sans-serif" font-size="15" fill="#F3E4C4">
+    <text x="${P+C}" y="${P-20}" text-anchor="middle">← 힘을 나눈 나라</text>
+    <text x="${P+C*3}" y="${P-20}" text-anchor="middle">힘을 모은 나라 →</text>
+    <text x="${P-18}" y="${P+C}" text-anchor="middle" transform="rotate(-90 ${P-18} ${P+C})">← 각자 갖는 나라</text>
+    <text x="${P-18}" y="${P+C*3}" text-anchor="middle" transform="rotate(-90 ${P-18} ${P+C*3})">함께 갖는 나라 →</text>
+   </g></svg>`;
+}
+
+/* ══════════ 흐름 ══════════ */
+const app=document.getElementById("app");
+let i=0,pick=[];
+const show=h=>{app.innerHTML=h;window.scrollTo({top:0,behavior:"smooth"});};
+
+function intro(){
+  i=0;pick=[];
+  show(`
+  <div style="display:grid;place-items:center;margin-bottom:6px">
+    <div style="width:130px">${px(S.portal)}</div>
+  </div>
+  <h1 style="text-align:center">눈을 떠 보니<br>낯선 세계였다</h1>
+  <p class="lede" style="text-align:center">이 세계에는 열여섯 개의 나라가 있어.
+  생김새는 비슷한데 <b>일을 정하는 방법</b>이 저마다 달라.</p>
+  <div class="pane">
+    <p class="lede" style="margin-bottom:10px">어떤 나라는 온 백성이 광장에 모여 손을 들고,
+    어떤 나라는 뽑힌 의원들이 회의를 열어. 왕 한 사람이 다 정하는 나라도 있고,
+    깃발 하나가 노래까지 정하는 나라도 있어.</p>
+    <p class="lede" style="margin:0">백성이 정하는 나라를 <b>민주주의</b>라고 불러.
+    그런데 민주주의도 한 가지가 아니야. 이 세계에만 여러 종류가 있어.</p>
+  </div>
+  <p class="lede" style="text-align:center">열두 가지 물음에 답하면
+  네 답과 가장 닮은 나라가 어디인지 알려 줄게.<br><span class="small">정답은 없어. 나라마다 다를 뿐이야.</span></p>
+  <div class="row" style="justify-content:center">
+    <button class="btn" id="go">여행 떠나기</button>
+    <button class="btn ghost" id="all">열여섯 나라 먼저 보기</button>
+  </div>`);
+  go.onclick=ask; all.onclick=()=>book(null);
+}
+
+function ask(){
+  const q=Q[i];
+  show(`
+  <div class="bar">
+    <div class="cnt">${i+1}/12</div>
+    <div class="pips">${Q.map((_,n)=>`<span class="pip ${n<i?"on":""}"></span>`).join("")}</div>
+  </div>
+  <div class="qart">${px(S[q.art])}</div>
+  <div class="q">${q.q.replace(/\n/g,"<br>")}</div>
+  <div class="picks">
+    <button class="pick" data-v="0"><span class="n">1</span><span>${q.a[0]}</span></button>
+    <button class="pick" data-v="1"><span class="n">2</span><span>${q.a[1]}</span></button>
+  </div>
+  ${i>0?'<button class="back" id="bk">← 앞 물음으로</button>':""}`);
+  document.querySelectorAll(".pick").forEach(b=>b.onclick=()=>{
+    pick[i]=POLE[q.ax][+b.dataset.v]; i++;
+    i<Q.length?ask():result();
+  });
+  if(i>0) bk.onclick=()=>{i--;ask();};
+}
+
+function result(){
+  const parts=[0,1,2,3].map(ax=>{
+    const [l,r]=POLE[ax];let a=0,b=0;
+    Q.forEach((q,n)=>{if(q.ax===ax)pick[n]===l?a++:b++;});
+    return {ch:a>=b?l:r,a,b};
+  });
+  const id=parts.map(p=>p.ch).join(""),k=K[id];
+  const near=Object.keys(K).filter(x=>x!==id&&x.split("").filter((c,n)=>c===id[n]).length===3);
+  show(`
+  <div class="scroll">
+    <div class="crest">${crest(id)}
+      <div><span class="tag">${k.tag}</span>
+        <div class="kname">${k.n}</div>
+        <div class="kline">${k.w}</div></div>
+    </div>
+    <h3>이 나라가 자랑하는 것</h3><p>${k.up}</p>
+    <h3>이 나라가 걱정되는 것</h3><p>${k.dn}</p>
+    <h3>진짜 세계에서는</h3><p>${k.re}</p>
+    <h3>네 대답은 이렇게 갈렸어</h3>
+    <ul class="t">${parts.map((p,n)=>`<li>${AXIS[n].t} — <b>${p.ch===POLE[n][0]?AXIS[n].l:AXIS[n].r}</b> 쪽 ${Math.max(p.a,p.b)}표</li>`).join("")}</ul>
+    <p class="small">답 하나만 바꿔도 다른 나라로 옮겨 가. 이건 너를 판단하는 게 아니라,
+    세상에 정하는 방법이 여러 가지라는 걸 보여 주는 지도야.</p>
+  </div>
+
+  <h2 style="margin-top:34px;text-align:center">이웃 나라 (한 가지만 다른 나라)</h2>
+  <div class="grid16">${near.map(x=>`<button class="tile" data-k="${x}">${crest(x)}
+    <div class="n">${K[x].n}</div><div class="s">${K[x].tag}</div></button>`).join("")}</div>
+
+  <h2 style="margin-top:34px;text-align:center">열여섯 왕국 지도</h2>
+  <div class="mapwrap">${worldMap(id)}</div>
+
+  <div class="pane">
+    <h2>친구들과 이야기해 보자</h2>
+    <ul class="t">
+      <li>내 나라와 친구 나라는 어느 물음에서 갈렸을까?</li>
+      <li>민주주의라고 부를 수 있는 나라는 지도에서 어디쯤일까?</li>
+      <li>우리 반은 어느 나라와 가장 닮았을까?</li>
+    </ul>
+  </div>
+
+  <div class="row" style="justify-content:center">
+    <button class="btn" id="again">다시 여행하기</button>
+    <button class="btn ghost" id="all">열여섯 나라 모두 보기</button>
+  </div>
+  <div class="foot">나라 이름은 이 게임에서 지어낸 것이야. 진짜 나라들은 여러 칸에 걸쳐 있고, 시간이 지나면 옮겨 다니기도 해.</div>`);
+  document.querySelectorAll(".tile").forEach(b=>b.onclick=()=>one(b.dataset.k,id));
+  again.onclick=intro; all.onclick=()=>book(id);
+}
+
+function book(me){
+  show(`
+  <h1 style="text-align:center;font-size:32px">열여섯 왕국</h1>
+  <p class="lede" style="text-align:center">나라를 누르면 자세히 볼 수 있어.</p>
+  <div class="grid16">${Object.keys(K).map(x=>`<button class="tile ${x===me?"me":""}" data-k="${x}">
+    ${crest(x)}<div class="n">${K[x].n}</div><div class="s">${K[x].tag}</div></button>`).join("")}</div>
+  <div class="mapwrap" style="margin-top:26px">${worldMap(me)}</div>
+  <div class="row" style="justify-content:center">
+    <button class="btn" id="again">${me?"내 나라 다시 보기":"여행 떠나기"}</button></div>`);
+  document.querySelectorAll(".tile").forEach(b=>b.onclick=()=>one(b.dataset.k,me));
+  again.onclick=()=>me?result():intro();
+}
+
+function one(x,me){
+  const k=K[x];
+  show(`
+  <div class="scroll">
+    <div class="crest">${crest(x)}
+      <div><span class="tag">${k.tag}</span>
+        <div class="kname">${k.n}</div><div class="kline">${k.w}</div></div>
+    </div>
+    <h3>이 나라가 자랑하는 것</h3><p>${k.up}</p>
+    <h3>이 나라가 걱정되는 것</h3><p>${k.dn}</p>
+    <h3>진짜 세계에서는</h3><p>${k.re}</p>
+  </div>
+  <div class="mapwrap" style="margin-top:24px">${worldMap(x)}</div>
+  <div class="row" style="justify-content:center">
+    <button class="btn ghost" id="bk">← 왕국 목록</button>
+    <button class="btn" id="mine">${me?"내 나라로":"여행 떠나기"}</button></div>`);
+  bk.onclick=()=>book(me); mine.onclick=()=>me?result():intro();
+}
+
+intro();
+</script>
+</body>
+</html>

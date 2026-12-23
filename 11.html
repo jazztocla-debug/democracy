@@ -1,0 +1,714 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>연결망 잇기 실습</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 모눈 전지 위에 색인 카드를 놓고 화살표로 잇는 교실 게시판. 위: 화면 고르기·사례 고르기, 아래: 모양 보기 또는 이어 보기 */
+:root{
+  --paper:#f3f6f8; --grid:#dbe4ea; --panel:#ffffff; --ink:#1f3a5c; --muted:#5d7088;
+  --line:#c9d4de; --cardline:#8fa3b8; --accent:#2a5bd7; --ok:#1d8a4e; --okbg:#e3f4ea; --bad:#c8372d; --badbg:#fbe7e5;
+  --warn:#b06a00; --card1:#fff4c2; --card2:#dff0ff; --card3:#e5f6df; --card4:#ffe3ec; --card5:#efe6ff; --card6:#ffe9d6;
+  --sel:#2a5bd7; --font:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#16202b; --grid:#223142; --panel:#1c2836; --ink:#e4ecf5; --muted:#9db0c4; --line:#33465a; --cardline:#5b7189; --accent:#7ea6ff;
+  --ok:#5fd394; --okbg:#173527; --bad:#ff8378; --badbg:#3b1d1b; --warn:#f0b357;
+  --card1:#4a4320; --card2:#1f3a55; --card3:#24402a; --card4:#4a2633; --card5:#352a52; --card6:#4a3221; --sel:#7ea6ff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#16202b; --grid:#223142; --panel:#1c2836; --ink:#e4ecf5; --muted:#9db0c4; --line:#33465a; --cardline:#5b7189; --accent:#7ea6ff;
+  --ok:#5fd394; --okbg:#173527; --bad:#ff8378; --badbg:#3b1d1b; --warn:#f0b357;
+  --card1:#4a4320; --card2:#1f3a55; --card3:#24402a; --card4:#4a2633; --card5:#352a52; --card6:#4a3221; --sel:#7ea6ff; color-scheme:dark}
+html,body{height:100%;margin:0}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px}
+body.mode-ex,body.mode-ex html{height:auto}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app{height:100%;display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px;gap:10px}
+body.mode-ex .app{height:auto;min-height:100%}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:1.35rem;margin:0;letter-spacing:-.01em}
+.modes{display:flex;border:1.5px solid var(--accent);border-radius:12px;overflow:hidden}
+.mode{border:0;background:var(--panel);padding:9px 16px;font-weight:700;color:var(--accent)}
+.mode[aria-pressed="true"]{background:var(--accent);color:var(--panel)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 13px;font-size:.92rem}
+.tab b{font-weight:700;margin-right:4px}
+.grp{font-size:.8rem;font-weight:700;color:var(--muted);align-self:center;margin:0 2px 0 6px}
+.grp:first-child{margin-left:0}
+.tab[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--panel)}
+
+/* ---------- 모양 보기 ---------- */
+.ex{display:flex;flex-direction:column;gap:14px}
+.storybar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.storybar h2{margin:0 0 6px;font-size:1.02rem}
+.storybar ol{margin:0;padding-left:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:2px 20px;line-height:1.7}
+.sec{display:flex;flex-direction:column;gap:8px}
+.sec h2{margin:0;font-size:1.1rem}
+.sec>p{margin:0;color:var(--muted)}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;cursor:zoom-in;text-align:left}
+.panel:hover{border-color:var(--accent)}
+.panel h3{margin:0;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.panel h3 small{font-size:.72rem;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--grid);color:var(--muted)}
+.panel p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.5}
+.panel svg,.bigsvg svg{width:100%;height:auto;display:block;border-radius:8px;background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+.g-edge{fill:none;stroke:var(--ink);stroke-width:2.2}
+.g-soft{fill:none;stroke:var(--cardline);stroke-width:2.2}
+.g-node{stroke:var(--cardline);stroke-width:1.5}
+.g-t{fill:var(--ink);font-family:var(--font);font-weight:700}
+.g-m{fill:var(--muted);font-family:var(--font);font-weight:600}
+.g-pill{fill:var(--panel);stroke:var(--ink);stroke-width:1.3}
+.g-box{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.g-num{fill:var(--accent)}
+.g-numt{fill:var(--panel);font-family:var(--font);font-weight:700}
+.g-root{fill:var(--ink)}
+.g-roott{fill:var(--paper);font-family:var(--font);font-weight:700}
+
+/* ---------- 이어 보기 ---------- */
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(240px,300px) 1fr;gap:12px}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto;min-width:0}
+aside h2{font-size:1rem;margin:0}
+.story{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;counter-reset:s}
+.story li{counter-increment:s;padding:8px 10px 8px 34px;border-radius:8px;position:relative;line-height:1.5;border:1.5px solid transparent;cursor:pointer}
+.story li::before{content:counter(s);position:absolute;left:8px;top:8px;width:20px;height:20px;border-radius:50%;background:var(--grid);font-size:.78rem;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.story li.reading{background:var(--grid)}
+.story li.done{background:var(--okbg)}
+.story li.done::before{content:"✓";background:var(--ok);color:var(--panel)}
+.story li.hint{border-color:var(--warn);animation:pulse 1.2s ease 2}
+@keyframes pulse{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--warn) 30%,transparent)}}
+.rules{font-size:.9rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;line-height:1.7}
+.rules b{color:var(--ink)}
+.boardwrap{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
+.guide{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:1rem;min-height:2.6em;display:flex;align-items:center;gap:8px}
+.guide .step{font-weight:700;color:var(--accent);white-space:nowrap}
+.board{position:relative;flex:1;min-height:380px;border-radius:12px;border:1px solid var(--line);overflow:hidden;touch-action:manipulation;
+  background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lbls{position:absolute;inset:0;pointer-events:none;z-index:2}
+#lbls>*{pointer-events:auto}
+.card{position:absolute;transform:translate(-50%,-50%);min-width:108px;max-width:150px;padding:16px 12px;border-radius:6px;border:1.5px solid var(--cardline);
+  text-align:center;font-weight:700;font-size:1.05rem;line-height:1.3;box-shadow:0 2px 0 color-mix(in srgb,var(--ink) 18%,transparent);user-select:none;-webkit-user-select:none;touch-action:none;word-break:keep-all}
+.card.from{outline:4px solid var(--sel);outline-offset:2px}
+.card.off{opacity:.35;filter:grayscale(1)}
+.card.root::after{content:"시작";position:absolute;top:-10px;right:-8px;font-size:.7rem;background:var(--ink);color:var(--paper);border-radius:999px;padding:1px 7px;font-weight:600}
+.lbl{position:absolute;transform:translate(-50%,-50%);background:var(--panel);border:1.5px solid var(--ink);border-radius:999px;padding:6px 12px;font-size:.88rem;font-weight:600;white-space:nowrap;z-index:2}
+.lbl.ok{border-color:var(--ok);color:var(--ok);background:var(--okbg)}
+.lbl.bad{border-color:var(--bad);color:var(--bad);background:var(--badbg)}
+.lbl.cut{border-style:dashed;color:var(--muted);border-color:var(--muted);text-decoration:line-through}
+.lbl.picked{outline:3px solid var(--accent)}
+.del{position:absolute;transform:translate(-50%,0);z-index:3;background:var(--bad);color:#fff;border:0;border-radius:6px;padding:4px 10px;font-size:.84rem}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 16px;font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.count{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.92rem}
+.feedback{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.95rem;line-height:1.6}
+.feedback ul{margin:4px 0 0;padding-left:18px}
+.feedback .good{color:var(--ok);font-weight:700}
+.feedback .no{color:var(--bad)}
+.sheet{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 35%,transparent);display:grid;place-items:center;z-index:20;padding:16px}
+.sheet .box{background:var(--panel);border-radius:14px;padding:18px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.sheet .box.wide{max-width:1000px}
+.sheet h3{margin:0;font-size:1.1rem;text-wrap:balance}
+.verbs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.verbs button{border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:13px 8px;font-weight:700;font-size:1.02rem}
+.verbs button:hover{border-color:var(--accent)}
+.pair{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}
+.pair span.q{border:1.5px dashed var(--accent);color:var(--accent);border-radius:999px;padding:2px 10px}
+.row{display:flex;gap:8px;justify-content:flex-end}
+.banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--ok);color:var(--panel);border-radius:999px;padding:8px 18px;font-weight:700;z-index:4;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+/* ---------- 다이어그램 연습 ---------- */
+.dg{display:flex;flex-direction:column;gap:10px}
+.dgtypes{display:flex;gap:6px;flex-wrap:wrap}
+.dgt{border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 16px;font-weight:700}
+.dgt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--panel)}
+.storyref{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.storyref summary{font-weight:700;cursor:pointer}
+.storyref ol{margin:6px 0 0;padding-left:22px;line-height:1.7}
+.dgcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;align-items:start}
+.pool{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.pool h3{margin:0;font-size:1rem}.pool h3 small{color:var(--muted);font-weight:600;margin-left:6px}
+.muted{color:var(--muted);margin:0}
+.sent{border:1.5px solid var(--cardline);background:var(--card1);border-radius:10px;padding:13px 12px;text-align:left;font-weight:600;font-size:1.02rem;line-height:1.4}
+.sent.hint,.chip.hint{border-color:var(--warn);animation:pulse 1.2s ease 3}
+.flowlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:24px}
+.flowlist li{display:flex;align-items:center;gap:10px;position:relative}
+.flowlist li:not(:last-child)::after{content:"▼";position:absolute;left:calc(50% + 20px);bottom:-22px;color:var(--ink);font-size:.95rem}
+.num{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--panel);display:grid;place-items:center;font-weight:700;flex:none;font-variant-numeric:tabular-nums}
+.slot{flex:1;min-height:56px;border:2px dashed var(--cardline);border-radius:10px;background:var(--panel);padding:10px 12px;text-align:left;font-weight:600;color:var(--muted);line-height:1.4}
+.slot.full{border-style:solid;border-color:var(--ink);color:var(--ink);background:var(--card2)}
+.slot.fixed{background:var(--grid);border-style:solid;border-color:var(--cardline);color:var(--ink)}
+.slot.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.slot.bad{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.ring{position:relative;height:460px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.ring .cs{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:min(210px,34%);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:1}
+.ring .cs .slot{width:100%;text-align:center;min-height:66px;font-size:.95rem}
+.ring .arw{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%) rotate(var(--r));font-size:1.5rem;color:var(--ink)}
+.ring .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--muted);font-weight:700;text-align:center}
+.mm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px 18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.mmc{grid-column:2;grid-row:1/3;background:var(--ink);color:var(--paper);border-radius:999px;padding:18px 22px;font-weight:700;text-align:center;max-width:160px;word-break:keep-all}
+.mm .b0{grid-column:1;grid-row:1}.mm .b1{grid-column:1;grid-row:2}.mm .b2{grid-column:3;grid-row:1}.mm .b3{grid-column:3;grid-row:2}
+.mmb{border:1.5px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:8px;min-height:120px;min-width:0}
+.mmb.target{outline:3px dashed var(--accent);outline-offset:2px}
+.mmhead{border:1.5px solid var(--cardline);border-radius:8px;padding:12px;font-weight:700;font-size:1.05rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--ink);background:var(--panel);border-radius:999px;padding:9px 13px;font-weight:600;font-size:.95rem}
+.chip.sel{outline:3px solid var(--accent);background:var(--card2)}
+.chip.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.chip.bad{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.fixedbanner{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));z-index:30}
+@media (max-width:1000px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.dgcols{grid-template-columns:1fr}}
+@media (max-width:600px){
+  .ring{height:auto;padding:12px;display:flex;flex-direction:column;gap:24px}
+  .ring .cs{position:relative;left:auto;top:auto;transform:none;width:100%;flex-direction:row}
+  .ring .cs .slot{text-align:left}
+  .ring .cs:not(:last-of-type)::after{content:"▼";position:absolute;left:50%;bottom:-22px;color:var(--ink)}
+  .ring .arw{display:none}.ring .mid{position:static;transform:none;order:99}
+  .mm{grid-template-columns:1fr 1fr}.mmc{grid-column:1/3;grid-row:1;max-width:none}
+  .mm .b0{grid-column:1;grid-row:2}.mm .b1{grid-column:2;grid-row:2}.mm .b2{grid-column:1;grid-row:3}.mm .b3{grid-column:2;grid-row:3}
+}
+@media (max-width:760px){html,body{height:auto}.app{height:auto}.main{grid-template-columns:1fr;flex:none}aside{overflow:visible}.board{min-height:460px}.gallery{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker>
+    <marker id="gs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--cardline)"/></marker>
+  </defs>
+</svg>
+
+<div class="app">
+  <header>
+    <h1>연결망 잇기 실습</h1>
+    <div class="modes" role="group" aria-label="화면 고르기">
+      <button class="mode" id="mEx">① 연결망 모양 보기</button>
+      <button class="mode" id="mPr">② 연결망 이어 보기</button>
+      <button class="mode" id="mDg">③ 다이어그램 연습</button>
+    </div>
+  </header>
+  <div class="tabs" id="tabs" role="group" aria-label="이야기 고르기"></div>
+
+  <!-- ① 모양 보기 -->
+  <section class="ex" id="ex">
+    <div class="storybar"><h2 id="exTitle"></h2><ol id="exStory"></ol></div>
+    <div class="sec">
+      <h2>같은 이야기, 여러 모양의 연결망</h2>
+      <p>카드와 화살표는 똑같아요. 카드를 어디에 놓느냐에 따라 모양이 달라 보여요. 그림을 누르면 크게 볼 수 있어요.</p>
+      <div class="gallery" id="g1"></div>
+    </div>
+    <div class="sec">
+      <h2>다이어그램으로 나타내기</h2>
+      <p>같은 이야기를 주제, 차례, 돌고 도는 모습으로 정리할 수도 있어요.</p>
+      <div class="gallery" id="g2"></div>
+    </div>
+  </section>
+
+  <!-- ② 이어 보기 -->
+  <div class="main" id="pr" hidden>
+    <aside>
+      <h2 id="caseTitle">이야기</h2>
+      <ol class="story" id="story"></ol>
+      <div class="rules">
+        <b>연결망 약속</b><br>
+        ① 모든 카드에 화살표가 하나 이상 닿아요.<br>
+        ② 화살표 위에 잇는 말을 써요.<br>
+        <b>잇는 방법</b><br>
+        문장 맨 앞 카드 → 화살표가 닿는 카드 → 잇는 말 고르기. 카드는 끌어서 옮길 수 있어요. 잘못 이은 선은 글자를 눌러 지워요.
+      </div>
+    </aside>
+    <section class="boardwrap">
+      <div class="guide" id="guide"></div>
+      <div class="board" id="board">
+        <svg class="lines" id="svg" aria-hidden="true">
+          <defs>
+            <marker id="m-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker>
+            <marker id="m-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ok)"/></marker>
+            <marker id="m-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--bad)"/></marker>
+            <marker id="m-cut" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--muted)"/></marker>
+          </defs>
+          <g id="paths"></g>
+        </svg>
+        <div id="layer"></div>
+        <div id="lbls"></div>
+      </div>
+      <div class="tools">
+        <button class="btn primary" id="check">확인하기</button>
+        <button class="btn" id="hint">도움 받기</button>
+        <button class="btn" id="cutBtn" disabled>선 끊어 보기</button>
+        <button class="btn" id="reset">처음부터</button>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="feedback" id="feedback" hidden></div>
+    </section>
+  </div>
+  <!-- ③ 다이어그램 연습 -->
+  <section class="dg" id="dg" hidden>
+    <div class="dgtypes" role="group" aria-label="다이어그램 고르기">
+      <button class="dgt" data-t="flow">흐름 그림</button><button class="dgt" data-t="cycle">돌고 도는 그림</button><button class="dgt" data-t="mind">마인드맵</button>
+    </div>
+    <div class="guide" id="dgGuide"></div>
+    <details class="storyref" id="dgRef" open><summary>이야기 다시 보기</summary><ol id="dgRefList"></ol></details>
+    <div id="dgArea"></div>
+    <div class="tools">
+      <button class="btn primary" id="dgCheck">확인하기</button>
+      <button class="btn" id="dgHint">도움 받기</button>
+      <button class="btn" id="dgReset">처음부터</button>
+      <button class="btn primary" id="dgNext" hidden>다음 이야기 →</button>
+    </div>
+    <div class="feedback" id="dgFb" hidden></div>
+  </section>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h3 id="sheetTitle">어떤 말로 이을까요?</h3>
+    <div class="pair" id="pair"></div>
+    <div class="verbs" id="verbs"></div>
+    <div class="row"><button class="btn" id="cancel">취소</button></div>
+  </div>
+</div>
+<div class="sheet" id="confirm" hidden>
+  <div class="box" role="dialog" aria-modal="true">
+    <h3>이은 선을 모두 지우고 처음부터 할까요?</h3>
+    <div class="row"><button class="btn" id="noReset">아니요</button><button class="btn primary" id="yesReset">처음부터 하기</button></div>
+  </div>
+</div>
+<div class="sheet" id="big" hidden>
+  <div class="box wide" role="dialog" aria-modal="true">
+    <h3 id="bigTitle"></h3>
+    <div class="bigsvg" id="bigSvg"></div>
+    <div class="row"><button class="btn" id="bigClose">닫기</button></div>
+  </div>
+</div>
+
+<script>
+/* 모든 이야기는 같은 수준: 카드 넷, 문장 다섯, 문장 하나에 화살표 하나. 문장은 늘 시작 카드로 시작한다 */
+const CASES=[
+ {id:'demo',grp:'민주주의',tab:'연습',title:'민주주의',root:'시민',
+  story:['시민은 투표를 해요.','투표는 대표를 정해요.','대표는 규칙을 만들어요.','시민은 규칙을 지켜요.','시민은 대표에게 의견을 말해요.'],
+  cards:['시민','투표','대표','규칙'],
+  edges:[['시민','한다','투표'],['투표','정한다','대표'],['대표','만든다','규칙'],['시민','지킨다','규칙'],['시민','의견을 말한다','대표']],
+  flow:["시민은 투표를 해요.", "투표로 대표를 정해요.", "대표는 규칙을 만들어요.", "시민은 규칙을 지켜요."],
+  loop:[0,1,2,3],cut:'시민이 투표를 하지 않는다면?'},
+ {id:'major',grp:'민주주의',tab:'1모둠',title:'다수결과 소수 의견',root:'토론',
+  story:['토론은 다수결보다 먼저 해요.','다수결은 결정을 내려요.','소수 의견은 토론을 깊게 만들어요.','다수결은 소수 의견도 존중해요.','소수 의견은 다음 결정을 고칠 수 있어요.'],
+  cards:['토론','다수결','결정','소수 의견'],
+  edges:[['토론','먼저 한다','다수결'],['다수결','내린다','결정'],['소수 의견','깊게 만든다','토론'],['다수결','존중한다','소수 의견'],['소수 의견','고친다','결정']],
+  flow:["여러 사람이 토론을 해요.", "다수결로 손을 들어요.", "많은 쪽으로 결정을 내려요.", "소수 의견도 기록해 둬요.", "다음에 소수 의견을 보고 결정을 고쳐요."],
+  loop:[0,1,4],cut:'다수결이 소수 의견을 존중하지 않는다면?'},
+ {id:'free',grp:'민주주의',tab:'2모둠',title:'자유와 평등',root:'시민',
+  story:['민주주의는 시민의 자유를 지켜요.','민주주의는 시민의 평등을 지켜요.','시민은 자유를 가져요.','평등은 시민에게 똑같이 한 표씩 줘요.','시민은 민주주의를 만들어요.'],
+  cards:['민주주의','자유','시민','평등'],
+  edges:[['민주주의','지킨다','자유'],['민주주의','지킨다','평등'],['시민','가진다','자유'],['평등','한 표씩 준다','시민'],['시민','만든다','민주주의']],
+  flow:["선거 날이 정해져요.", "후보들이 자유롭게 생각을 알려요.", "시민은 한 사람이 한 표씩 투표해요.", "표를 세어 대표를 정해요."],
+  loop:[4,1,3],cut:'민주주의가 평등을 지키지 못한다면?'},
+ {id:'class',grp:'학교',tab:'3모둠',title:'학급회의',root:'학생들',
+  story:['학생들은 투표로 회장을 뽑아요.','학생들은 회장에게 의견을 말해요.','회장은 의견을 모아 학급 규칙을 정해요.','학생들은 학급 규칙을 지켜요.','선생님은 회장을 도와요.'],
+  cards:['학생들','회장','선생님','학급 규칙'],
+  edges:[['학생들','뽑는다','회장'],['학생들','의견을 말한다','회장'],['회장','정한다','학급 규칙'],['학생들','지킨다','학급 규칙'],['선생님','돕는다','회장']],
+  flow:["회의할 안건을 정해요.", "서로 의견을 말해요.", "손을 들어 결정해요.", "정한 학급 규칙을 지켜요."],
+  loop:[1,2,3],cut:'학생들이 의견을 말하지 않는다면?'},
+ {id:'elect',grp:'학교',tab:'4모둠',title:'전교 회장 선거',root:'학생들',
+  story:['후보는 학생들에게 하고 싶은 일을 알려 줘요.','학생들은 투표로 전교 회장을 뽑아요.','선생님은 학생들이 투표하는 것을 도와요.','전교 회장은 학생들의 의견을 들어요.','전교 회장은 선생님께 학생들의 의견을 전해요.'],
+  cards:['후보','학생들','전교 회장','선생님'],
+  edges:[['후보','알려 준다','학생들'],['학생들','뽑는다','전교 회장'],['선생님','돕는다','학생들'],['전교 회장','듣는다','학생들'],['전교 회장','전한다','선생님']],
+  flow:["후보가 선거에 나가겠다고 신청해요.", "후보가 하고 싶은 일을 알려요.", "학생들이 투표해요.", "표를 세어 전교 회장을 뽑아요."],
+  loop:[0,1,3],cut:'학생들이 투표하지 않는다면?'},
+ {id:'box',grp:'학교',tab:'5모둠',title:'건의함',root:'학생들',
+  story:['학생들은 바라는 점을 써서 건의함에 넣어요.','어린이회는 건의함의 쪽지를 읽어요.','어린이회는 교장 선생님께 의견을 전해요.','교장 선생님은 어린이회에 답을 해 줘요.','어린이회는 학생들에게 답을 알려 줘요.'],
+  cards:['학생들','건의함','어린이회','교장 선생님'],
+  edges:[['학생들','넣는다','건의함'],['어린이회','읽는다','건의함'],['어린이회','전한다','교장 선생님'],['교장 선생님','답한다','어린이회'],['어린이회','알려 준다','학생들']],
+  flow:["바라는 점을 쪽지에 써요.", "쪽지를 건의함에 넣어요.", "어린이회가 쪽지를 읽고 회의해요.", "어린이회가 교장 선생님께 의견을 전해요.", "학생들에게 답을 알려 줘요."],
+  loop:[0,1,2,3,4],cut:'건의함이 없어진다면?'}
+];
+const COLORS=['--card1','--card2','--card3','--card4','--card5','--card6'];
+const $=id=>document.getElementById(id);
+let C, mode='ex';
+
+function josa(w,a,b){const c=w.charCodeAt(w.length-1)-0xAC00;if(c<0||c>11171)return w+a;return w+((c%28)?a:b);}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function colorOf(name){return `var(${COLORS[C.cards.indexOf(name)%COLORS.length]})`;}
+
+/* ================= 화면·이야기 고르기 ================= */
+function setMode(m){
+  mode=m;$('mEx').setAttribute('aria-pressed',m==='ex');$('mPr').setAttribute('aria-pressed',m==='pr');$('mDg').setAttribute('aria-pressed',m==='dg');
+  $('ex').hidden=m!=='ex';$('pr').hidden=m!=='pr';$('dg').hidden=m!=='dg';document.body.classList.toggle('mode-ex',m!=='pr');
+  try{history.replaceState(null,'',m==='ex'?'#examples':m==='pr'?'#practice':'#diagram');}catch(e){}
+  if(m==='ex')renderGallery();else if(m==='pr')render();else renderDg();
+}
+function selectCase(id){C=CASES.find(c=>c.id===id);renderTabs();resetPractice();renderGallery();resetDg();}
+function renderTabs(){
+  $('tabs').innerHTML='';
+  let g='';CASES.forEach(c=>{if(c.grp!==g){g=c.grp;const s=document.createElement('span');s.className='grp';s.textContent=g==='학교'?'학교 사례':'민주주의 생각';$('tabs').appendChild(s);}
+    const b=document.createElement('button');b.className='tab';b.setAttribute('aria-pressed',c.id===C.id);
+    b.innerHTML=`<b>${c.tab}</b>${c.title}`;b.onclick=()=>selectCase(c.id);$('tabs').appendChild(b);});
+}
+$('mEx').onclick=()=>setMode('ex');$('mPr').onclick=()=>setMode('pr');$('mDg').onclick=()=>setMode('dg');
+
+/* ================= ① 모양 보기 (SVG 그림) ================= */
+const NS='http://www.w3.org/2000/svg';
+function el(tag,a,parent){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(parent)parent.appendChild(e);return e;}
+function wrap(text,max){const ws=text.split(' '),out=[];let cur='';ws.forEach(w=>{const t=cur?cur+' '+w:w;if(t.length>max&&cur){out.push(cur);cur=w;}else cur=t;});if(cur)out.push(cur);return out;}
+function txt(g,x,y,lines,size,cls){if(typeof lines==='string')lines=[lines];const t=el('text',{x,y:y-(lines.length-1)*size*0.6,'text-anchor':'middle','dominant-baseline':'central','font-size':size,class:cls},g);
+  lines.forEach((l,i)=>{const s=el('tspan',{x,dy:i?size*1.2:0},t);s.textContent=l;});return t;}
+function boxOf(name){return{w:Math.max(86,name.length*17+28),h:42};}
+function edgePt(r,tx,ty,gap){const dx=tx-r.x,dy=ty-r.y;if(!dx&&!dy)return{x:r.x,y:r.y};
+  const t=Math.min((r.w/2+gap)/Math.abs(dx||1e-9),(r.h/2+gap)/Math.abs(dy||1e-9));return{x:r.x+dx*t,y:r.y+dy*t};}
+function pill(g,x,y,t,size=14){const w=t.length*size*0.95+18;el('rect',{x:x-w/2,y:y-12,width:w,height:24,rx:12,class:'g-pill'},g);txt(g,x,y,t,size,'g-t');}
+function node(g,name,x,y,root){const b=boxOf(name);el('rect',{x:x-b.w/2,y:y-b.h/2,width:b.w,height:b.h,rx:6,class:'g-node',style:`fill:${colorOf(name)}`},g);txt(g,x,y,name,17,'g-t');
+  if(root){el('rect',{x:x+b.w/2-30,y:y-b.h/2-11,width:38,height:18,rx:9,class:'g-root'},g);txt(g,x+b.w/2-11,y-b.h/2-2,'시작',11,'g-roott');}}
+function svgBox(){return el('svg',{viewBox:'0 0 600 360',role:'img'});}
+
+/* 카드 자리만 바꿔 같은 연결망을 그린다 */
+function drawNet(pos){
+  const svg=svgBox(),ge=el('g',{},svg),gn=el('g',{},svg),gl=el('g',{},svg);
+  const R=n=>({x:pos[n].x,y:pos[n].y,...boxOf(n)}), groups={}, labs=[];
+  C.edges.forEach((e,i)=>{const k=[e[0],e[2]].sort().join('|');(groups[k]=groups[k]||[]).push(i);});
+  C.edges.forEach((e,i)=>{
+    const k=[e[0],e[2]].sort().join('|'),gi=groups[k],idx=gi.indexOf(i),n=gi.length,canon=[e[0],e[2]].sort()[0]===e[0]?1:-1;
+    const A=R(e[0]),Z=R(e[2]),len=Math.hypot(Z.x-A.x,Z.y-A.y)||1;
+    const nx=-(Z.y-A.y)/len*canon,ny=(Z.x-A.x)/len*canon;let o=(idx-(n-1)/2)*70;
+    /* 곧은 선이 다른 카드를 지나가면 휘어서 돌아간다 */
+    if(n===1&&C.cards.some(c=>{if(c===e[0]||c===e[2])return false;const r=R(c);
+      for(let k=1;k<10;k++){const x=A.x+(Z.x-A.x)*k/10,y=A.y+(Z.y-A.y)*k/10;if(Math.abs(x-r.x)<r.w/2+6&&Math.abs(y-r.y)<r.h/2+6)return true;}return false;}))o=95*canon;
+    if(n===1&&o){const ty=(A.y+Z.y)/2+ny*o;if(ty>320||ty<30)o=-o;}
+    const cx=(A.x+Z.x)/2+nx*o,cy=(A.y+Z.y)/2+ny*o;
+    const p0=edgePt(A,o?cx:Z.x,o?cy:Z.y,2),p2=edgePt(Z,o?cx:A.x,o?cy:A.y,5);
+    el('path',{d:`M${p0.x},${p0.y} Q${cx},${cy} ${p2.x},${p2.y}`,class:'g-edge','marker-end':'url(#ga)'},ge);
+    const t=n>1?.5+(idx-(n-1)/2)*.34:.5,u=1-t;
+    labs.push({x:u*u*p0.x+2*u*t*cx+t*t*p2.x,y:u*u*p0.y+2*u*t*cy+t*t*p2.y,w:e[1].length*13.3+22,h:26,t:e[1]});
+  });
+  /* 글자 이름표가 겹치면 서로 밀어낸다 */
+  for(let it=0;it<60;it++){let moved=false;
+    for(let i=0;i<labs.length;i++)for(let j=i+1;j<labs.length;j++){const a=labs[i],b=labs[j];
+      const ox=(a.w+b.w)/2-Math.abs(a.x-b.x),oy=(a.h+b.h)/2-Math.abs(a.y-b.y);
+      if(ox>0&&oy>0){moved=true;if(oy<=ox){const d=(oy/2+1)*(a.y<=b.y?-1:1);a.y+=d;b.y-=d;}else{const d=(ox/2+1)*(a.x<=b.x?-1:1);a.x+=d;b.x-=d;}}}
+    if(!moved)break;}
+  labs.forEach(l=>pill(gl,l.x,l.y,l.t));
+  C.cards.forEach(n=>node(gn,n,pos[n].x,pos[n].y,n===C.root));
+  return svg;
+}
+function layoutNet(){const p={},xy=[[150,80],[450,80],[450,282],[150,282]];C.cards.forEach((n,i)=>p[n]={x:xy[i][0],y:xy[i][1]});return p;}
+function layoutTree(){
+  const adj={};C.cards.forEach(c=>adj[c]=[]);C.edges.forEach(e=>{adj[e[0]].push(e[2]);adj[e[2]].push(e[0]);});
+  const lvl={[C.root]:0},q=[C.root];while(q.length){const v=q.shift();adj[v].forEach(w=>{if(lvl[w]===undefined){lvl[w]=lvl[v]+1;q.push(w);}});}
+  const rows=[];C.cards.forEach(c=>{const l=lvl[c]??0;(rows[l]=rows[l]||[]).push(c);});
+  const p={},L=rows.length;rows.forEach((r,l)=>r.forEach((c,i)=>p[c]={x:600*(i+1)/(r.length+1),y:L>1?52+l*(256/(L-1)):180}));return p;
+}
+function hub(){const d={};C.cards.forEach(c=>d[c]=0);C.edges.forEach(e=>{d[e[0]]++;d[e[2]]++;});return C.cards.slice().sort((a,b)=>d[b]-d[a])[0];}
+function layoutStar(){const h=hub(),p={[h]:{x:300,y:180}};const others=C.cards.filter(c=>c!==h);
+  others.forEach((c,i)=>{const a=-Math.PI/2+i*2*Math.PI/others.length;p[c]={x:300+215*Math.cos(a),y:186+128*Math.sin(a)};});return p;}
+
+function drawMind(){
+  const svg=svgBox(),g=el('g',{},svg),cx=300,cy=180;
+  const slots=[[190,95,-1],[190,265,-1],[410,95,1],[410,265,1]];
+  C.cards.forEach((name,i)=>{
+    const [x,y,side]=slots[i];
+    el('path',{d:`M${cx+side*60},${cy} C${cx+side*70},${y} ${x-side*60},${y} ${x-side*boxOf(name).w/2},${y}`,class:'g-soft','stroke-width':3},g);
+    const outs=C.edges.filter(e=>e[0]===name);
+    outs.forEach((e,j)=>{
+      const ly=y+(j-(outs.length-1)/2)*46,w=Math.max(e[1].length,e[2].length+2)*13+22,lx=Math.min(600-w/2-6,Math.max(w/2+6,x+side*135));
+      el('path',{d:`M${x+side*boxOf(name).w/2},${y} C${x+side*95},${y} ${lx-side*(w/2+20)},${ly} ${lx-side*w/2},${ly}`,class:'g-soft'},g);
+      el('rect',{x:lx-w/2,y:ly-20,width:w,height:40,rx:8,class:'g-box'},g);
+      txt(g,lx,ly,[e[1],'→ '+e[2]],13,'g-t');
+    });
+    node(g,name,x,y,false);
+  });
+  el('ellipse',{cx,cy,rx:72,ry:34,class:'g-root'},g);
+  txt(g,cx,cy,wrap(C.title,6),16,'g-roott');
+  return svg;
+}
+function drawFlow(){
+  const svg=svgBox(),g=el('g',{},svg);
+  C.story.forEach((s,i)=>{
+    const y=14+i*70;
+    el('rect',{x:60,y,width:480,height:50,rx:10,class:'g-box'},g);
+    el('circle',{cx:88,cy:y+25,r:14,class:'g-num'},g);txt(g,88,y+25,String(i+1),14,'g-numt');
+    const t=txt(g,0,y+25,s,15,'g-t');t.setAttribute('text-anchor','start');t.setAttribute('x',112);t.querySelector('tspan').setAttribute('x',112);
+    if(i<C.story.length-1)el('path',{d:`M300,${y+52} L300,${y+67}`,class:'g-edge','marker-end':'url(#ga)'},g);
+  });
+  return svg;
+}
+function drawCycle(){
+  const svg=svgBox(),g=el('g',{},svg),k=C.loop.length,cx=300,cy=184,rx=k>4?212:200,ry=k>4?122:118,pts=[];
+  C.loop.forEach((ei,i)=>{const a=-Math.PI/2+i*2*Math.PI/k;pts.push({x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a),w:k>4?166:186,h:62,t:C.story[ei]});});
+  pts.forEach((p,i)=>{const q=pts[(i+1)%k];
+    const mx=(p.x+q.x)/2,my=(p.y+q.y)/2,ox=mx+(mx-cx)*.32,oy=my+(my-cy)*.32;
+    const a=edgePt(p,ox,oy,4),b=edgePt(q,ox,oy,7);
+    el('path',{d:`M${a.x},${a.y} Q${ox},${oy} ${b.x},${b.y}`,class:'g-edge','marker-end':'url(#ga)'},g);});
+  pts.forEach((p,i)=>{el('rect',{x:p.x-p.w/2,y:p.y-p.h/2,width:p.w,height:p.h,rx:10,class:'g-box'},g);
+    el('circle',{cx:p.x-p.w/2+4,cy:p.y-p.h/2+4,r:11,class:'g-num'},g);txt(g,p.x-p.w/2+4,p.y-p.h/2+4,String(i+1),12,'g-numt');
+    txt(g,p.x,p.y,wrap(p.t,k>4?10:11),14,'g-t');});
+  txt(g,cx,cy,['한 바퀴 돌면','다시 처음으로'],14,'g-m');
+  return svg;
+}
+const SHAPES1=[
+ {name:'그물 모양',tag:'연결망',desc:'카드들이 여기저기 서로 이어져요. 여럿이 함께 얽혀 있는 모습이 잘 보여요.',draw:()=>drawNet(layoutNet())},
+ {name:'나무 모양',tag:'연결망',desc:'시작 카드를 맨 위에 놓고, 이어진 카드를 가지처럼 아래로 뻗었어요.',draw:()=>drawNet(layoutTree())},
+ {name:'별 모양',tag:'연결망',desc:'선이 가장 많이 닿는 카드를 가운데에 놓았어요. 누가 가장 많이 이어져 있는지 보여요.',draw:()=>drawNet(layoutStar())}];
+const SHAPES2=[
+ {name:'마인드맵',tag:'다이어그램',desc:'가운데에 주제를 쓰고, 카드마다 이어지는 말을 가지로 뻗었어요.',draw:drawMind},
+ {name:'흐름 그림',tag:'다이어그램',desc:'이야기의 차례대로 화살표로 이었어요.',draw:drawFlow},
+ {name:'돌고 도는 그림',tag:'다이어그램',desc:'한 바퀴 돌아 다시 처음으로 돌아와요.',draw:drawCycle}];
+function renderGallery(){
+  if(mode!=='ex')return;
+  $('exTitle').textContent=C.title+' 이야기';
+  $('exStory').innerHTML=C.story.map(s=>`<li>${s}</li>`).join('');
+  [['g1',SHAPES1],['g2',SHAPES2]].forEach(([id,list])=>{
+    const box=$(id);box.innerHTML='';
+    list.forEach(s=>{const b=document.createElement('button');b.className='panel';
+      b.innerHTML=`<h3>${s.name}<small>${s.tag}</small></h3><p>${s.desc}</p>`;
+      const svg=s.draw();svg.setAttribute('aria-label',`${C.title} ${s.name}`);b.appendChild(svg);
+      b.onclick=()=>{$('bigTitle').textContent=`${C.title} · ${s.name}`;$('bigSvg').innerHTML='';$('bigSvg').appendChild(s.draw());$('big').hidden=false;$('bigClose').focus();};
+      box.appendChild(b);});
+  });
+}
+$('bigClose').onclick=()=>$('big').hidden=true;
+$('big').addEventListener('click',ev=>{if(ev.target.id==='big')$('big').hidden=true;});
+
+/* ================= ② 직접 이어 보기 ================= */
+const board=$('board'),layer=$('layer'),lbls=$('lbls'),paths=$('paths');
+let pos,edges,from=null,picked=null,checked=false,cutting=false,solved=false,uid=0,hintIdx=-1,reading=-1;
+function resetPractice(){
+  edges=[];from=null;picked=null;checked=false;cutting=false;solved=false;hintIdx=-1;reading=-1;pos={};
+  const order=shuffle(C.cards),n=order.length;
+  order.forEach((name,i)=>{const a=-Math.PI/2+Math.PI/4+i*2*Math.PI/n;pos[name]={x:.5+.32*Math.cos(a),y:.5+.31*Math.sin(a)};});
+  $('caseTitle').textContent=C.title+' 이야기';renderStory();feedback(null);if(mode==='pr')render();
+}
+function match(e){return C.edges.findIndex(a=>a[0]===e.from&&a[2]===e.to&&a[1]===e.verb);}
+function storyDone(){const s=new Set();if(!checked)return s;edges.forEach(e=>{if(e.status==='ok')s.add(match(e));});return s;}
+function renderStory(){
+  const done=storyDone();$('story').innerHTML='';
+  C.story.forEach((t,i)=>{const li=document.createElement('li');li.textContent=t;
+    if(done.has(i))li.classList.add('done');if(i===hintIdx)li.classList.add('hint');if(i===reading)li.classList.add('reading');
+    li.onclick=()=>{reading=reading===i?-1:i;renderStory();};$('story').appendChild(li);});
+}
+function judge(e){
+  if(match(e)>=0)return['ok',''];
+  if(C.edges.find(a=>a[0]===e.to&&a[2]===e.from&&a[1]===e.verb))return['bad','화살표 방향이 거꾸로예요. 문장 맨 앞에 나오는 카드에서 시작해요.'];
+  if(C.edges.find(a=>(a[0]===e.from&&a[2]===e.to)||(a[0]===e.to&&a[2]===e.from)))return['bad','두 카드는 이어지지만 잇는 말이 달라요.'];
+  return['bad','이야기에 없는 선이에요.'];
+}
+function rect(name){const e=layer.querySelector(`[data-name="${CSS.escape(name)}"]`),B=board.getBoundingClientRect(),r=e.getBoundingClientRect();
+  return{x:r.left-B.left+r.width/2,y:r.top-B.top+r.height/2,w:r.width,h:r.height};}
+function cutOff(){const adj={};C.cards.forEach(c=>adj[c]=[]);edges.filter(e=>!e.cut).forEach(e=>{adj[e.from].push(e.to);adj[e.to].push(e.from);});
+  const seen=new Set([C.root]),q=[C.root];while(q.length){const v=q.shift();adj[v].forEach(w=>{if(!seen.has(w)){seen.add(w);q.push(w);}});}
+  return C.cards.filter(c=>!seen.has(c));}
+function render(){
+  if(mode!=='pr')return;
+  renderCards();renderEdges();
+  guide();$('count').textContent=`이은 선 ${edges.length}개 · 찾을 선 ${C.edges.length}개`;
+  $('cutBtn').disabled=!solved;$('cutBtn').textContent=cutting?'끊기 마치기':'선 끊어 보기';$('check').disabled=cutting;$('hint').disabled=cutting;
+}
+function renderCards(){
+  layer.innerHTML='';const B=board.getBoundingClientRect();
+  const off=cutting&&edges.some(e=>e.cut)?new Set(cutOff()):new Set();
+  C.cards.forEach(name=>{
+    const d=document.createElement('button');d.className='card';d.dataset.name=name;d.textContent=name;d.style.background=colorOf(name);
+    d.style.left=(pos[name].x*B.width)+'px';d.style.top=(pos[name].y*B.height)+'px';
+    if(from===name)d.classList.add('from');if(off.has(name))d.classList.add('off');if(name===C.root&&solved)d.classList.add('root');
+    d.setAttribute('aria-label',name+' 카드');attachDrag(d,name);layer.appendChild(d);
+  });
+}
+/* 선과 글자만 다시 그린다. 카드는 그대로 두어서 누르는 도중에 사라지지 않게 한다 */
+function renderEdges(){
+  paths.innerHTML='';lbls.innerHTML='';
+  const groups={};edges.forEach(e=>{const k=[e.from,e.to].sort().join('|');(groups[k]=groups[k]||[]).push(e);});
+  edges.forEach(e=>{
+    const k=[e.from,e.to].sort().join('|'),g=groups[k],idx=g.indexOf(e),n=g.length,canon=[e.from,e.to].sort()[0]===e.from?1:-1;
+    const A=rect(e.from),Z=rect(e.to),len=Math.hypot(Z.x-A.x,Z.y-A.y)||1;
+    const nx=-(Z.y-A.y)/len*canon,ny=(Z.x-A.x)/len*canon,o=(idx-(n-1)/2)*80;
+    const cx=(A.x+Z.x)/2+nx*o,cy=(A.y+Z.y)/2+ny*o;
+    const p0=edgePt(A,o?cx:Z.x,o?cy:Z.y,3),p2=edgePt(Z,o?cx:A.x,o?cy:A.y,6);
+    const st=e.cut?'cut':(checked?e.status:'ink'),col=st==='ok'?'var(--ok)':st==='bad'?'var(--bad)':st==='cut'?'var(--muted)':'var(--ink)';
+    const p=document.createElementNS(NS,'path');p.setAttribute('d',`M${p0.x},${p0.y} Q${cx},${cy} ${p2.x},${p2.y}`);p.setAttribute('fill','none');
+    p.setAttribute('stroke-width','2.6');p.style.stroke=col;p.setAttribute('marker-end',`url(#m-${st})`);if(e.cut)p.setAttribute('stroke-dasharray','6 6');paths.appendChild(p);
+    const t=n>1?.5+(idx-(n-1)/2)*.3:.5,u=1-t,lx=u*u*p0.x+2*u*t*cx+t*t*p2.x,ly=u*u*p0.y+2*u*t*cy+t*t*p2.y;
+    const l=document.createElement('button');l.className='lbl'+(e.cut?' cut':checked?' '+e.status:'')+(picked===e.id?' picked':'');
+    l.textContent=e.verb;l.style.left=lx+'px';l.style.top=ly+'px';l.addEventListener('click',ev=>{ev.stopPropagation();tapEdge(e);});
+    l.setAttribute('aria-label',`${e.from}에서 ${e.to}(으)로: ${e.verb}`);lbls.appendChild(l);
+    if(picked===e.id&&!cutting){const x=document.createElement('button');x.className='del';x.textContent='이 선 지우기';x.style.left=lx+'px';x.style.top=(ly+18)+'px';
+      x.addEventListener('click',ev=>{ev.stopPropagation();edges=edges.filter(z=>z.id!==e.id);picked=null;unCheck();render();});lbls.appendChild(x);}
+  });
+}
+function guide(){
+  let h;
+  if(cutting)h=edges.some(e=>e.cut)?'<span class="step">끊어 보기</span> 다른 선도 눌러 보세요. 끊긴 선을 다시 누르면 이어져요.':'<span class="step">끊어 보기</span> 끊고 싶은 선의 글자를 누르세요.';
+  else if(from)h=`<span class="step">②</span> <b>${from}</b>에서 화살표가 <b>닿는 카드</b>를 누르세요. (같은 카드를 다시 누르면 취소)`;
+  else if(solved)h='<span class="step">완성!</span> 모두 맞았어요. 우리 연결망은 그물·나무·별 중 어느 모양과 닮았는지 짝과 이야기해 보세요.';
+  else h='<span class="step">①</span> 문장 하나를 읽고, 문장 <b>맨 앞에 나오는 카드</b>를 누르세요.';
+  $('guide').innerHTML=h;
+}
+function feedback(html){const f=$('feedback');if(!html){f.hidden=true;f.innerHTML='';}else{f.hidden=false;f.innerHTML=html;}}
+function unCheck(){if(checked){checked=false;hintIdx=-1;renderStory();feedback(null);}}
+/* 누르기는 click으로, 끌기는 손가락이 12px 넘게 움직였을 때만 한다 */
+function attachDrag(d,name){
+  let sx,sy,ox,oy,dragging=false,pid=null;
+  d.addEventListener('pointerdown',ev=>{if(ev.button>0)return;pid=ev.pointerId;sx=ev.clientX;sy=ev.clientY;ox=pos[name].x;oy=pos[name].y;dragging=false;});
+  d.addEventListener('pointermove',ev=>{if(ev.pointerId!==pid)return;const dx=ev.clientX-sx,dy=ev.clientY-sy;
+    if(!dragging){if(Math.hypot(dx,dy)<12)return;dragging=true;try{d.setPointerCapture(pid);}catch(e){}}
+    const B=board.getBoundingClientRect();pos[name].x=Math.min(.94,Math.max(.06,ox+dx/B.width));pos[name].y=Math.min(.93,Math.max(.07,oy+dy/B.height));
+    d.style.left=(pos[name].x*B.width)+'px';d.style.top=(pos[name].y*B.height)+'px';renderEdges();});
+  const end=ev=>{if(ev.pointerId!==pid)return;pid=null;if(dragging){d._dragged=true;setTimeout(()=>{d._dragged=false;},350);}dragging=false;};
+  d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end);
+  d.addEventListener('click',ev=>{ev.stopPropagation();if(d._dragged){d._dragged=false;return;}tapCard(name);});
+}
+let raf=0;function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render();});}
+function tapCard(name){if(cutting)return;picked=null;if(!from){from=name;render();return;}if(from===name){from=null;render();return;}openSheet(from,name);}
+function tapEdge(e){if(cutting){e.cut=!e.cut;render();cutReport();return;}picked=picked===e.id?null:e.id;from=null;render();}
+function openSheet(a,b){
+  $('pair').innerHTML=`<span>${a}</span>→<span class="q">?</span>→<span>${b}</span>`;
+  $('verbs').innerHTML='';
+  shuffle([...new Set(C.edges.map(e=>e[1]))]).forEach(v=>{const bt=document.createElement('button');bt.textContent=v;bt.onclick=()=>{addEdge(a,b,v);closeSheet();};$('verbs').appendChild(bt);});
+  $('sheet').hidden=false;$('verbs').firstChild.focus();
+}
+function closeSheet(){$('sheet').hidden=true;from=null;render();}
+function addEdge(a,b,v){if(edges.some(e=>e.from===a&&e.to===b&&e.verb===v))return;edges.push({id:++uid,from:a,to:b,verb:v,status:'ink'});unCheck();}
+$('cancel').onclick=closeSheet;
+$('sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet')closeSheet();});
+$('check').onclick=()=>{
+  checked=true;hintIdx=-1;const wrong=[];
+  edges.forEach(e=>{const[s,m]=judge(e);e.status=s;if(s==='bad')wrong.push(`<li class="no">${e.from} → ${e.verb} → ${e.to}: ${m}</li>`);});
+  const ok=edges.filter(e=>e.status==='ok').length,miss=C.edges.length-ok;
+  const lonely=C.cards.filter(c=>!edges.some(e=>e.status==='ok'&&(e.from===c||e.to===c)));
+  solved=miss===0&&!wrong.length;
+  let h=`<span class="${solved?'good':''}">맞은 선 ${ok} / ${C.edges.length}</span>`;
+  if(solved)h+=' — 모두 맞았어요! 이제 <b>선 끊어 보기</b>를 눌러 보세요.';
+  else{if(wrong.length)h+=`<ul>${wrong.join('')}</ul>`;
+    if(miss>0)h+=`<div>아직 찾지 못한 선이 <b>${miss}개</b> 있어요. 초록 표시가 없는 문장을 다시 읽어 보세요.</div>`;
+    if(lonely.length)h+=`<div>화살표가 닿지 않은 카드: ${lonely.join(', ')}</div>`;}
+  feedback(h);renderStory();render();
+  if(solved){const b=document.createElement('div');b.className='banner';b.textContent='연결망 완성!';board.appendChild(b);setTimeout(()=>b.remove(),2200);}
+};
+$('hint').onclick=()=>{
+  const done=new Set(edges.map(match).filter(i=>i>=0)),next=C.edges.findIndex((a,i)=>!done.has(i));
+  if(next<0){feedback('이은 선이 모두 이야기와 맞아요. <b>확인하기</b>를 눌러 보세요.');return;}
+  hintIdx=next;reading=-1;renderStory();
+  feedback(`<b>${next+1}번 문장</b>을 다시 읽어 보세요. 이 문장의 시작 카드는 <b>${C.edges[next][0]}</b>예요.`);
+};
+$('cutBtn').onclick=()=>{
+  if(cutting){cutting=false;edges.forEach(e=>e.cut=false);feedback('끊었던 선을 모두 다시 이었어요.');render();return;}
+  cutting=true;from=null;picked=null;
+  feedback(`<b>끊어 보기</b>: 선 하나를 눌러 끊어 보세요. 그 연결이 없어지면 어떻게 될까요?<br><span style="color:var(--muted)">생각해 볼 질문: ${C.cut}</span>`);render();
+};
+function cutReport(){
+  const cuts=edges.filter(z=>z.cut);if(!cuts.length){feedback('끊긴 선이 없어요. 선을 눌러 끊어 보세요.');return;}
+  const off=cutOff();
+  let h=`끊긴 선: ${cuts.map(z=>`<b>${z.from} → ${z.verb} → ${z.to}</b>`).join(', ')}<br>`;
+  h+=off.length?`<span class="no">${josa(off.join(', '),'은','는')} 이제 <b>${josa(C.root,'과','와')}</b> 이어지지 않아요.</span>`:`카드들은 아직 <b>${josa(C.root,'과','와')}</b> 이어져 있어요. 그래도 끊긴 연결은 이제 일어나지 않아요.`;
+  h+='<br>이 선이 없으면 어떤 일이 생길지 짝과 한 문장으로 말해 보세요.';feedback(h);
+}
+$('reset').onclick=()=>{$('confirm').hidden=false;$('yesReset').focus();};
+$('noReset').onclick=()=>$('confirm').hidden=true;
+$('yesReset').onclick=()=>{$('confirm').hidden=true;resetPractice();};
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(!$('sheet').hidden)closeSheet();$('confirm').hidden=true;$('big').hidden=true;}});
+board.addEventListener('click',ev=>{if(ev.target===board||ev.target.id==='layer'||ev.target.id==='lbls'||ev.target.closest('svg')){if(from||picked){from=null;picked=null;render();}}});
+let lastSize='';new ResizeObserver(()=>{const r=board.getBoundingClientRect(),k=Math.round(r.width)+'x'+Math.round(r.height);if(k!==lastSize){lastSize=k;schedule();}}).observe(board);
+
+/* ================= ③ 다이어그램 연습 ================= */
+let dgType='flow',D=null;
+const DGT={flow:'흐름 그림',cycle:'돌고 도는 그림',mind:'마인드맵'};
+function dgItems(){return dgType==='flow'?C.flow:C.loop.map(i=>C.story[i]);}
+function resetDg(){
+  if(dgType==='mind')D={pool:shuffle(C.edges.map((e,i)=>i)),place:{},sel:null,checked:false,done:false,hint:-1};
+  else{const it=dgItems(),fixed=dgType==='cycle'?1:0;D={slots:Array(it.length).fill(null),pool:shuffle(it.map((_,i)=>i).slice(fixed)),checked:false,done:false,hint:-1};if(fixed)D.slots[0]=0;}
+  dgFb(null);renderDg();
+}
+function dgFb(h){const f=$('dgFb');if(!h){f.hidden=true;f.innerHTML='';}else{f.hidden=false;f.innerHTML=h;}}
+function btn(cls,text,fn){const b=document.createElement('button');b.className=cls;b.textContent=text;b.addEventListener('click',fn);return b;}
+function renderDg(){
+  if(mode!=='dg')return;
+  document.querySelectorAll('.dgt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===dgType));
+  $('dgRef').hidden=dgType==='flow';
+  $('dgRefList').innerHTML=C.story.map(s=>`<li>${s}</li>`).join('');
+  const area=$('dgArea');area.innerHTML='';
+  if(dgType==='mind')renderMind(area);else renderOrder(area);
+  let g;
+  if(D.done)g=`<span class="step">완성!</span> ${C.title} ${DGT[dgType]}을(를) 완성했어요. <b>다음 이야기</b>로 넘어가 보세요.`;
+  else if(dgType==='flow')g='<span class="step">차례</span> 일이 일어나는 차례대로 문장 카드를 누르세요. 누르면 다음 빈칸에 들어가요. 잘못 넣은 칸은 눌러서 빼요.';
+  else if(dgType==='cycle')g='<span class="step">한 바퀴</span> 1번은 이미 놓여 있어요. 한 바퀴 도는 차례대로 문장 카드를 누르세요.';
+  else g=D.sel===null?'<span class="step">①</span> 아래에서 가지 카드를 하나 누르세요.':`<span class="step">②</span> <b>${C.edges[D.sel][1]} → ${C.edges[D.sel][2]}</b> 가지를 붙일 카드를 누르세요. 이야기에서 문장 맨 앞 카드예요.`;
+  $('dgGuide').innerHTML=g;$('dgNext').hidden=!D.done;$('dgCheck').disabled=D.done;$('dgHint').disabled=D.done;
+}
+function renderOrder(area){
+  const it=dgItems(),cols=document.createElement('div');cols.className='dgcols';
+  const pool=document.createElement('div');pool.className='pool';pool.innerHTML=`<h3>문장 카드 <small>${D.pool.length}장 남음</small></h3>`;
+  D.pool.forEach(i=>{const b=btn('sent'+(D.hint===i?' hint':''),it[i],()=>{const k=D.slots.indexOf(null);if(k<0)return;D.slots[k]=i;D.pool=D.pool.filter(x=>x!==i);D.checked=false;D.hint=-1;dgFb(null);renderDg();});pool.appendChild(b);});
+  if(!D.pool.length){const p=document.createElement('p');p.className='muted';p.textContent='모두 놓았어요. 확인하기를 누르세요.';pool.appendChild(p);}
+  const slotBtn=k=>{const i=D.slots[k],fixed=dgType==='cycle'&&k===0;
+    let cls='slot'+(i!==null?' full':'')+(fixed?' fixed':'');if(D.checked&&i!==null&&!fixed)cls+=i===k?' ok':' bad';
+    return btn(cls,i===null?'여기에 들어가요':it[i],()=>{if(fixed||i===null||D.done)return;D.slots[k]=null;D.pool.push(i);D.checked=false;dgFb(null);renderDg();});};
+  let right;
+  if(dgType==='flow'){right=document.createElement('ol');right.className='flowlist';
+    D.slots.forEach((_,k)=>{const li=document.createElement('li');li.innerHTML=`<span class="num">${k+1}</span>`;li.appendChild(slotBtn(k));right.appendChild(li);});}
+  else{right=document.createElement('div');right.className='ring';const n=D.slots.length;
+    D.slots.forEach((_,k)=>{const a=-Math.PI/2+k*2*Math.PI/n,c=document.createElement('div');c.className='cs';
+      c.style.setProperty('--x',(50+31*Math.cos(a))+'%');c.style.setProperty('--y',(50+37*Math.sin(a))+'%');
+      c.innerHTML=`<span class="num">${k+1}</span>`;c.appendChild(slotBtn(k));right.appendChild(c);
+      const m=a+Math.PI/n,w=document.createElement('span');w.className='arw';w.textContent='➜';w.setAttribute('aria-hidden','true');
+      w.style.setProperty('--x',(50+34*Math.cos(m))+'%');w.style.setProperty('--y',(50+41*Math.sin(m))+'%');w.style.setProperty('--r',(m*180/Math.PI+90)+'deg');right.appendChild(w);});
+    const mid=document.createElement('div');mid.className='mid';mid.textContent='↻ 다시 1번으로';right.appendChild(mid);}
+  cols.appendChild(pool);cols.appendChild(right);area.appendChild(cols);
+}
+function renderMind(area){
+  const mm=document.createElement('div');mm.className='mm';
+  const c=document.createElement('div');c.className='mmc';c.textContent=C.title;mm.appendChild(c);
+  const label=i=>C.edges[i][1]+' → '+C.edges[i][2];
+  C.cards.forEach((card,bi)=>{
+    const b=document.createElement('div');b.className='mmb b'+bi+(D.sel!==null?' target':'');
+    const head=btn('mmhead',card,()=>{if(D.sel===null||D.done)return;D.place[D.sel]=card;D.pool=D.pool.filter(x=>x!==D.sel);D.sel=null;D.checked=false;D.hint=-1;dgFb(null);renderDg();});
+    head.style.background=colorOf(card);b.appendChild(head);
+    const leaves=document.createElement('div');leaves.className='chips';
+    Object.keys(D.place).map(Number).filter(i=>D.place[i]===card).forEach(i=>{
+      let cls='chip leaf';if(D.checked)cls+=C.edges[i][0]===card?' ok':' bad';
+      leaves.appendChild(btn(cls,label(i),()=>{if(D.done)return;delete D.place[i];D.pool.push(i);D.checked=false;dgFb(null);renderDg();}));});
+    b.appendChild(leaves);mm.appendChild(b);
+  });
+  const pool=document.createElement('div');pool.className='pool';pool.innerHTML=`<h3>가지 카드 <small>${D.pool.length}장 남음</small></h3>`;
+  const chips=document.createElement('div');chips.className='chips';
+  D.pool.forEach(i=>chips.appendChild(btn('chip'+(D.sel===i?' sel':'')+(D.hint===i?' hint':''),label(i),()=>{D.sel=D.sel===i?null:i;renderDg();})));
+  pool.appendChild(chips);
+  if(!D.pool.length){const p=document.createElement('p');p.className='muted';p.textContent='모두 붙였어요. 확인하기를 누르세요.';pool.appendChild(p);}
+  area.appendChild(mm);area.appendChild(pool);
+}
+function dgCheck(){
+  if(dgType==='mind'){
+    if(D.pool.length){dgFb(`아직 붙이지 않은 가지 카드가 <b>${D.pool.length}장</b> 있어요.`);return;}
+    D.checked=true;const wrong=Object.keys(D.place).filter(i=>C.edges[i][0]!==D.place[i]).length;
+    D.done=!wrong;dgFb(D.done?'<span class="good">모두 맞았어요!</span> 마인드맵이 완성되었어요.':`맞은 가지 ${C.edges.length-wrong} / ${C.edges.length}. 빨간 가지를 눌러서 빼고 다시 붙여 보세요.`);
+  }else{
+    const empty=D.slots.filter(x=>x===null).length;if(empty){dgFb(`빈칸이 <b>${empty}개</b> 있어요. 문장 카드를 모두 놓아 주세요.`);return;}
+    D.checked=true;const wrong=D.slots.filter((x,k)=>x!==k).length;
+    D.done=!wrong;dgFb(D.done?`<span class="good">모두 맞았어요!</span> ${DGT[dgType]}이 완성되었어요.`:`맞은 칸 ${D.slots.length-wrong} / ${D.slots.length}. 빨간 칸을 눌러서 빼고 다시 놓아 보세요.`);
+  }
+  renderDg();if(D.done)dgBanner();
+}
+function dgHint(){
+  if(dgType==='mind'){
+    const bad=Object.keys(D.place).map(Number).find(i=>C.edges[i][0]!==D.place[i]);
+    const i=bad!==undefined?bad:D.pool[0];if(i===undefined){dgFb('모두 붙였어요. 확인하기를 눌러 보세요.');return;}
+    D.hint=bad!==undefined?-1:i;const n=C.edges.indexOf(C.edges[i]);
+    dgFb(`<b>${C.edges[i][1]} → ${C.edges[i][2]}</b> 가지는 이야기 <b>${n+1}번 문장</b>에 나와요. 그 문장 맨 앞 카드에 붙여요.`);
+  }else{
+    const k=D.slots.findIndex((x,j)=>x!==j);if(k<0){dgFb('모두 맞게 놓았어요. 확인하기를 눌러 보세요.');return;}
+    if(D.slots[k]!==null){D.hint=-1;dgFb(`<b>${k+1}번 칸</b>이 맞지 않아요. 눌러서 빼 보세요.`);}
+    else{D.hint=k;dgFb(`<b>${k+1}번 칸</b>에 들어갈 문장 카드가 반짝여요.`);}
+  }
+  renderDg();
+}
+function dgBanner(){const b=document.createElement('div');b.className='banner fixedbanner';b.textContent=DGT[dgType]+' 완성!';document.body.appendChild(b);setTimeout(()=>b.remove(),2000);}
+document.querySelectorAll('.dgt').forEach(b=>b.addEventListener('click',()=>{dgType=b.dataset.t;resetDg();}));
+$('dgCheck').addEventListener('click',dgCheck);$('dgHint').addEventListener('click',dgHint);$('dgReset').addEventListener('click',resetDg);
+$('dgNext').addEventListener('click',()=>{const i=CASES.indexOf(C);selectCase(CASES[(i+1)%CASES.length].id);window.scrollTo(0,0);});
+
+C=CASES[0];renderTabs();resetPractice();resetDg();
+setMode(location.hash==='#practice'?'pr':location.hash==='#diagram'?'dg':'ex');
+</script>
+
+</body></html>

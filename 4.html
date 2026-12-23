@@ -1,0 +1,335 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>개념 네 칸 채우기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap">
+<style>
+/* 레이아웃: 위 상태줄 · 가운데 2×2 분류판 · 아래 카드 더미 */
+:root{
+  --paper:#f2f0e8; --ink:#1c2a28; --muted:#6c7a76; --line:#cbc7b8;
+  --accent:#0e6b62; --accent-soft:#dbeae6; --card:#fffdf6;
+  --good:#2c7a34; --good-soft:#e0f0e0; --bad:#b0271d; --bad-soft:#f7dedb;
+  --shadow:0 2px 0 rgba(28,42,40,.18);
+  --display:"Black Han Sans","Gowun Dodum","Malgun Gothic",sans-serif;
+  --body:"Gowun Dodum","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#111819; --ink:#e9e5d9; --muted:#95a3a0; --line:#2c3a3b;
+  --accent:#63d6c6; --accent-soft:#16302e; --card:#192224;
+  --good:#7cc681; --good-soft:#182c1b; --bad:#ff8f84; --bad-soft:#39201d;
+  --shadow:0 2px 0 rgba(0,0,0,.5); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#111819; --ink:#e9e5d9; --muted:#95a3a0; --line:#2c3a3b;
+  --accent:#63d6c6; --accent-soft:#16302e; --card:#192224;
+  --good:#7cc681; --good-soft:#182c1b; --bad:#ff8f84; --bad-soft:#39201d;
+  --shadow:0 2px 0 rgba(0,0,0,.5); color-scheme:dark;
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;-webkit-tap-highlight-color:transparent}
+.wrap{padding:0 16px;padding-block:14px 24px;max-width:1040px;margin:0 auto}
+button{font-family:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* 시작 */
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+h1{font-family:var(--display);font-size:clamp(28px,6vw,44px);margin:0;letter-spacing:1px;text-wrap:balance}
+.sub{color:var(--muted);font-size:14px;line-height:1.7;max-width:62ch;margin:0 0 14px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px;margin-bottom:16px}
+.legend div{border:2px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;font-size:13px;line-height:1.55}
+.legend b{font-family:var(--display);letter-spacing:1px;color:var(--accent);display:block;font-size:15px;margin-bottom:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{background:var(--card);border:2.5px solid var(--ink);border-radius:14px;padding:14px 12px;text-align:left;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;min-width:0}
+.tile .nm{font-family:var(--display);font-size:20px;letter-spacing:1px}
+.tile .st{font-size:12px;color:var(--muted)}
+.stars{letter-spacing:2px;color:var(--accent)}
+
+/* 게임 */
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.bar .now{font-family:var(--display);font-size:22px;letter-spacing:1px;margin-right:auto}
+.btn{background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:6px 14px;font-size:13px;box-shadow:var(--shadow)}
+.btn.solid{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.btn:disabled{opacity:.45;cursor:default}
+.count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;width:100%}
+
+.board{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.quad{border:2.5px solid var(--ink);border-radius:14px;background:var(--card);padding:10px;min-width:0;min-height:150px;display:flex;flex-direction:column;gap:6px}
+.quad.over{border-color:var(--accent);background:var(--accent-soft)}
+.qhead{display:flex;align-items:baseline;gap:6px}
+.qn{font-family:var(--display);font-size:clamp(14px,3.2vw,18px);letter-spacing:1px}
+.qh{font-size:11px;color:var(--muted);line-height:1.4}
+.slot{display:flex;flex-direction:column;gap:5px}
+
+.tray{border:2.5px dashed var(--line);border-radius:14px;background:transparent;padding:10px;min-height:110px;display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start}
+.tray.over{border-color:var(--accent);background:var(--accent-soft)}
+.trayhead{font-size:13px;color:var(--muted);margin:0 0 6px}
+
+.pc{background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.5;text-align:left;box-shadow:var(--shadow);touch-action:none;user-select:none;max-width:100%}
+.tray .pc{font-size:14px;flex:0 1 auto;max-width:330px}
+.quad .pc{font-size:12.5px;padding:6px 8px;background:var(--paper)}
+.pc.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.pc.drag{opacity:.25}
+.pc.ok{border-color:var(--good);background:var(--good-soft)}
+.pc.no{border-color:var(--bad);background:var(--bad-soft)}
+.ghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-50%) rotate(-1.5deg);box-shadow:0 8px 0 rgba(0,0,0,.18);max-width:320px}
+.note{font-size:13px;line-height:1.7;margin:10px 0 0;min-height:22px}
+.note.ok{color:var(--good)} .note.no{color:var(--bad)}
+
+/* 결과 */
+.score{font-family:var(--display);font-size:clamp(26px,5vw,38px);letter-spacing:1px;margin-bottom:6px}
+.sheet{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.sheet section{border:2.5px solid var(--ink);border-radius:14px;background:var(--card);padding:12px;min-width:0}
+.sheet h3{font-family:var(--display);font-size:16px;letter-spacing:1px;margin:0 0 6px}
+.sheet ul{margin:0;padding-left:18px;font-size:13px;line-height:1.7}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+
+dialog{border:3px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);max-width:540px;width:calc(100% - 32px);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{font-family:var(--display);font-size:20px;letter-spacing:1px;margin:0 0 10px}
+dialog p{font-size:14px;line-height:1.75;margin:0 0 8px}
+dialog .k{color:var(--accent);font-family:var(--display);letter-spacing:1px}
+@media (max-width:520px){.sheet{grid-template-columns:1fr}.quad{min-height:120px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div id="home">
+    <div class="brand">
+      <h1>개념 네 칸 채우기</h1>
+      <button class="btn" id="howto">어느 칸에 넣을까</button>
+    </div>
+    <p class="sub">카드를 끌어다 정의·속성·해당되는 예·해당되지 않는 예 네 칸에 나누어 놓습니다. 다 놓은 뒤 채점하기를 누르면 맞았는지 알려 줍니다. 틀린 카드는 다시 옮기면 됩니다.</p>
+    <div class="legend">
+      <div><b>정의</b>“○○이란 ○○이다”로 읽힌다</div>
+      <div><b>속성</b>“○○에서는 ○○한다”로 읽힌다</div>
+      <div><b>해당되는 예</b>때와 곳과 사람이 있다. 실제로 있었던 일</div>
+      <div><b>해당되지 않는 예</b>예처럼 보이는데 속성 하나가 빠져 있다</div>
+    </div>
+    <div class="grid" id="tiles"></div>
+  </div>
+
+  <div id="play" hidden>
+    <div class="bar">
+      <button class="btn" id="back">← 개념 고르기</button>
+      <div class="now" id="nowName"></div>
+      <button class="btn" id="help2">칸 설명</button>
+      <button class="btn solid" id="grade">채점하기</button>
+      <div class="count" id="progress"></div>
+    </div>
+    <div class="board" id="board">
+      <div class="quad" data-q="0"><div class="qhead"><span class="qn">정의</span><span class="qh">“○○이란 ○○이다”</span></div><div class="slot" data-slot="0"></div></div>
+      <div class="quad" data-q="1"><div class="qhead"><span class="qn">속성</span><span class="qh">“○○에서는 ○○한다”</span></div><div class="slot" data-slot="1"></div></div>
+      <div class="quad" data-q="2"><div class="qhead"><span class="qn">해당되는 예</span><span class="qh">실제로 있었던 일</span></div><div class="slot" data-slot="2"></div></div>
+      <div class="quad" data-q="3"><div class="qhead"><span class="qn">해당되지 않는 예</span><span class="qh">닮았는데 무언가 빠졌다</span></div><div class="slot" data-slot="3"></div></div>
+    </div>
+    <p class="trayhead">아직 안 놓은 카드 — 끌어서 옮기거나, 카드를 누른 뒤 칸을 누르세요</p>
+    <div class="tray" id="tray"></div>
+    <p class="note" id="note"></p>
+  </div>
+
+  <div id="done" hidden>
+    <div class="score" id="scoreLine"></div>
+    <p class="sub" id="scoreNote"></p>
+    <div class="sheet" id="sheet"></div>
+    <div class="row">
+      <button class="btn solid" id="again">한 번 더</button>
+      <button class="btn" id="next">다음 개념</button>
+      <button class="btn" id="home2">개념 고르기</button>
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <h2>어느 칸에 넣을까</h2>
+  <p><span class="k">정의</span> — “○○이란 ○○이다”로 읽힙니다. 그것이 <b>무엇인가</b>를 말합니다.</p>
+  <p><span class="k">속성</span> — “○○에서는 ○○한다”로 읽힙니다. 늘 그런 <b>성질</b>을 말합니다.</p>
+  <p><span class="k">해당되는 예</span> — 때와 곳과 사람이 들어 있습니다. 실제로 있었던 일입니다.</p>
+  <p><span class="k">해당되지 않는 예</span> — 예와 생김새가 같은데 속성 하나가 빠져 있습니다.</p>
+  <p style="color:var(--muted)">칸마다 카드 수가 같지는 않습니다. 개수로 짐작하지 말고 문장을 읽고 고르세요.</p>
+  <div class="row" style="margin-top:12px"><button class="btn solid" id="close">닫기</button></div>
+</dialog>
+
+<script>
+/* d 정의 · p 속성 · e 해당되는 예 · x 해당되지 않는 예 (칸마다 장수가 다릅니다) */
+const DATA=[
+{n:"민주주의",
+ d:["공동체의 일을 그 안에 사는 사람들이 함께 정하는 방식이다.","힘을 한 사람이 갖지 않고 여러 사람이 나누어 갖는 방식이다.","그 나라의 주인이 국민인 방식이다.","국민이 뽑은 사람이 국민을 대신해 일하는 방식이다."],
+ p:["누구나 자기 생각을 말할 수 있다.","반대한 사람의 의견도 기록에 남는다.","한번 정한 것도 다시 바꿀 수 있다.","규칙이 힘센 사람에게도 똑같이 적용된다."],
+ e:["학급 회의에서 손을 들어 청소 당번을 정했다.","전교 어린이회 임원을 우리가 투표로 뽑았다.","건의함에 넣은 의견 덕분에 급식 줄 순서가 바뀌었다.","작년에 정한 규칙이 불편해서 다시 회의를 열어 고쳤다."],
+ x:["회의를 열긴 했지만 답은 이미 정해져 있었다.","투표를 했는데 뽑을 사람이 한 명뿐이었다.","반대한 친구의 이유는 회의록에서 빠졌다.","정해진 규칙을 힘센 친구는 안 지켜도 그냥 넘어갔다."]},
+{n:"독재",
+ d:["힘이 한 사람에게만 모여 있는 다스림이다.","국민이 아니라 한 사람이 주인인 방식이다.","지도자를 바꿀 길이 없는 방식이다."],
+ p:["반대하는 말을 하지 못하게 한다.","지도자가 스스로 자기 기간을 늘린다.","법이 지도자에게는 적용되지 않는다."],
+ e:["회장이 혼자 정해서 나중에 알려 주었다.","반대한 친구를 다른 아이들이 못 말하게 막았다.","규칙을 정한 사람만 그 규칙에서 빠졌다."],
+ x:["모둠이 맡기기로 해서 한 사람이 정했다.","급한 일이라 선생님이 정하고 까닭을 설명해 주셨다.","한 사람이 정했지만 마음에 안 들면 바꿀 수 있었다.","대표가 정했지만 다음에 다시 뽑기로 했다."]},
+{n:"자치",
+ d:["그곳에 사는 사람들이 스스로 정하는 방식이다.","남이 대신 정해 주지 않는 방식이다.","공동체가 자기 규칙을 스스로 만드는 것이다."],
+ p:["정하는 사람과 그 일을 겪는 사람이 같다.","스스로 정했으므로 스스로 지킨다.","잘못되면 스스로 고친다."],
+ e:["우리 반 규칙을 학급 회의에서 우리가 만들었다.","전교 어린이회가 놀이 시간 순서를 정했다.","아파트 주민들이 모여 주차 자리를 나누었다."],
+ x:["선생님이 다 정해 주고 우리는 따르기만 했다.","우리가 정한 규칙을 어른이 다시 바꿔 버렸다.","동아리 연습 날짜를 학원 선생님이 정해 주셨다."]},
+{n:"규칙",
+ d:["공동체가 함께 지키려고 만들어 둔 약속이다.","어떻게 할지 미리 정해 둔 것이다.","지키지 않으면 어떻게 할지까지 정해 둔 것이다."],
+ p:["누가 언제 정했는지 알 수 있다.","모두에게 똑같이 적용된다.","미리 알려 준다."],
+ e:["복도에서 뛰지 않기로 학기 초에 다 같이 정했다.","도서실 책은 두 권까지 빌리기로 정해 두었다.","급식 줄은 모둠 순서대로 서기로 회의에서 정했다."],
+ x:["언제부터인지 모르지만 다들 뒷문으로 다닌다.","힘센 친구만 안 지켜도 넘어간다.","아무도 알려 주지 않았는데 어기면 혼난다.","먼저 온 사람이 쓴다. 누가 정한 적은 없다."]},
+{n:"선거",
+ d:["여럿 가운데 대표를 뽑는 일이다.","사람들의 뜻을 표로 모으는 방법이다.","대신 일할 사람을 골라 맡기는 일이다."],
+ p:["뽑을 사람이 둘 이상이다.","한 사람에게 한 표씩 준다.","누구를 뽑았는지 남에게 보이지 않아도 된다.","표를 어떻게 세었는지 보여 준다."],
+ e:["전교 어린이회 임원을 다섯 명 가운데 골라 뽑았다.","반장 선거 날 우리 반 모두가 한 표씩 넣었다.","두 사람이 함께 표를 세고 결과를 붙여 놓았다."],
+ x:["뽑을 사람이 한 명뿐인 투표를 했다.","누구를 뽑았는지 손을 들어 보이게 했다.","표를 누가 세었는지 아무도 몰랐다.","회장이 자기 마음에 드는 사람을 그냥 정했다."]},
+{n:"다수결",
+ d:["더 많은 사람이 고른 쪽으로 정하는 방법이다.","표를 세어 많은 쪽을 따르는 방법이다.","의견이 갈릴 때 쓰는 결정 방법의 하나이다."],
+ p:["고를 것이 둘 이상 있어야 한다.","정해진 뒤에는 진 쪽도 따른다.","빠르게 정할 수 있다."],
+ e:["현장체험학습 장소를 두 곳 놓고 손을 들어 정했다.","학급 노래를 세 곡 가운데 투표로 골랐다.","12대 8로 정해져서 진 쪽도 따르기로 했다."],
+ x:["목소리 큰 친구 말대로 정해졌다.","모두가 좋다고 할 때까지 이야기해서 정했다.","선생님이 정해 주셨다.","제비를 뽑아 정했다."]},
+{n:"대표",
+ d:["여러 사람을 대신해 말하고 정하는 사람이다.","자기 뜻이 아니라 뽑아 준 사람들의 뜻을 전하는 사람이다.","맡는 기간이 정해져 있는 사람이다."],
+ p:["뽑아 준 사람들에게 결과를 알린다.","자기 마음대로 다 정할 수는 없다.","정해진 기간이 지나면 다시 뽑는다.","잘못하면 뽑아 준 사람들이 바꿀 수 있다."],
+ e:["우리 반 회장이 전교 어린이회에 나가 우리 의견을 말했다.","회의에서 정해진 것을 돌아와 우리에게 알려 주었다.","회장이 자기 생각과 달라도 반에서 정한 대로 말했다."],
+ x:["회장이 반 아이들에게 묻지 않고 혼자 정했다.","회의에 다녀와서 무슨 이야기가 오갔는지 알려 주지 않았다.","한번 회장이 된 뒤로는 계속 회장이었다.","가장 힘센 친구가 저절로 대표처럼 되었다."]},
+{n:"소수 의견",
+ d:["표를 적게 받은 쪽의 생각이다.","결정에서 밀린 쪽의 뜻이다.","회의가 끝난 뒤에도 기록에 남는 생각이다."],
+ p:["회의 자리에서 말해진 것이다.","까닭이 함께 붙어 있다.","기록에 남겨 둔다."],
+ e:["반대한 친구의 이유를 회의록에 함께 적었다.","세 명이 반대했고 그 까닭을 칠판에 적어 두었다.","다음 회의에서 지난번 반대 의견을 다시 읽었다."],
+ x:["회의가 끝난 뒤 복도에서 몰래 불평했다.","반대는 했지만 까닭은 말하지 않았다.","반대한 사람이 있었는데 기록에 남지 않았다.","마음에 안 들었지만 아무 말도 하지 않았다."]},
+{n:"참여",
+ d:["정하는 자리에 내가 들어가는 것이다.","공동체 일에 내 몫을 보태는 것이다.","남에게 맡기지 않고 내가 나서는 것이다."],
+ p:["내 생각을 밖으로 내놓는다.","결과에 내 몫이 들어간다.","시켜서가 아니라 스스로 한다."],
+ e:["학급 회의에서 손을 들어 내 생각을 말했다.","건의함에 쪽지를 써서 넣었다.","우리 반 제안서를 쓰는 데 한 줄 보탰다."],
+ x:["회의 자리에 앉아만 있었다.","다른 친구가 손을 들 때 따라서 들었다.","시켜서 억지로 이름만 적었다.","정해진 뒤에 불평만 했다."]},
+{n:"시민",
+ d:["공동체를 이루며 사는 사람이다.","권리도 있고 책임도 있는 사람이다.","나라의 주인인 사람이다."],
+ p:["불편한 것을 말할 수 있다.","다 같이 정한 것을 지킨다.","자기 몫을 맡는다."],
+ e:["통학로가 위험하다고 구청에 의견을 냈다.","우리 반에서 정한 청소 당번을 끝까지 했다.","동네 공원에 쓰레기가 많다고 주민센터에 알렸다."],
+ x:["그 동네를 지나가기만 했다.","불편해도 아무에게도 말하지 않았다.","정해진 규칙을 자기만 안 지켰다.","자기 일이 아니라며 회의에 나가지 않았다."]}
+];
+const BOX=["정의","속성","해당되는 예","해당되지 않는 예"];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(){try{return JSON.parse(localStorage.getItem("frayer2")||"{}")}catch(e){return{}}},
+             set(o){try{localStorage.setItem("frayer2",JSON.stringify(o))}catch(e){}}};
+let best=store.get(), S=null, sel=null;
+const stars=n=>"★".repeat(n)+"☆".repeat(3-n);
+
+function total(d){return d.d.length+d.p.length+d.e.length+d.x.length}
+function drawHome(){
+  $("#tiles").innerHTML=DATA.map((d,i)=>`<button class="tile" data-i="${i}">
+    <span class="nm">${d.n}</span>
+    <span class="st">${best[d.n]?`<span class="stars">${stars(best[d.n])}</span> 마쳤어요`:`카드 ${total(d)}장`}</span></button>`).join("");
+  $$("#tiles .tile").forEach(t=>t.onclick=()=>start(+t.dataset.i));
+}
+function show(id){["#home","#play","#done"].forEach(s=>$(s).hidden=(s!==id))}
+
+function start(i){
+  const d=DATA[i], cards=[];
+  [d.d,d.p,d.e,d.x].forEach((arr,q)=>arr.forEach(t=>cards.push({t,q})));
+  for(let k=cards.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[cards[k],cards[j]]=[cards[j],cards[k]]}
+  cards.forEach((c,k)=>c.id=k);
+  S={i,name:d.n,cards,place:cards.map(()=>null),mark:cards.map(()=>null),rounds:0};
+  sel=null; $("#nowName").textContent=d.n; $("#note").textContent=""; $("#note").className="note";
+  show("#play"); render();
+}
+
+function render(){
+  const left=S.place.filter(p=>p===null).length;
+  $("#progress").textContent=`카드 ${S.cards.length}장 · 남은 카드 ${left}장${S.rounds?` · 채점 ${S.rounds}번`:""}`;
+  $("#grade").disabled = left>0;
+  $("#tray").innerHTML=""; $$(".slot").forEach(s=>s.innerHTML="");
+  S.cards.forEach(c=>{
+    const el=document.createElement("button");
+    el.className="pc"+(sel===c.id?" sel":"")+(S.mark[c.id]==="ok"?" ok":S.mark[c.id]==="no"?" no":"");
+    el.textContent=c.t; el.dataset.id=c.id;
+    el.addEventListener("pointerdown",down);
+    (S.place[c.id]===null?$("#tray"):$(`[data-slot="${S.place[c.id]}"]`)).appendChild(el);
+  });
+}
+
+/* 끌어서 옮기기 + 눌러서 고르기 */
+let drag=null;
+function down(e){
+  const el=e.currentTarget, id=+el.dataset.id;
+  drag={id,el,x0:e.clientX,y0:e.clientY,moved:false,ghost:null};
+  el.setPointerCapture(e.pointerId);
+  el.addEventListener("pointermove",move);
+  el.addEventListener("pointerup",up);
+  el.addEventListener("pointercancel",up);
+}
+function move(e){
+  if(!drag) return;
+  const dx=e.clientX-drag.x0, dy=e.clientY-drag.y0;
+  if(!drag.moved && Math.hypot(dx,dy)<8) return;
+  if(!drag.moved){
+    drag.moved=true;
+    const g=drag.el.cloneNode(true); g.className="pc ghost";
+    g.style.width=Math.min(drag.el.offsetWidth,320)+"px";
+    document.body.appendChild(g); drag.ghost=g; drag.el.classList.add("drag");
+  }
+  drag.ghost.style.left=e.clientX+"px"; drag.ghost.style.top=e.clientY+"px";
+  const t=hit(e.clientX,e.clientY);
+  $$(".quad,.tray").forEach(z=>z.classList.toggle("over",z===t));
+}
+function hit(x,y){
+  const el=document.elementFromPoint(x,y);
+  return el?el.closest(".quad,.tray"):null;
+}
+function up(e){
+  if(!drag) return;
+  const el=drag.el, id=drag.id;
+  el.removeEventListener("pointermove",move);
+  el.removeEventListener("pointerup",up);
+  el.removeEventListener("pointercancel",up);
+  if(drag.moved){
+    const t=hit(e.clientX,e.clientY);
+    drag.ghost.remove(); el.classList.remove("drag");
+    $$(".quad,.tray").forEach(z=>z.classList.remove("over"));
+    if(t) put(id, t.classList.contains("tray")?null:+t.dataset.q);
+    else render();
+  }else{
+    sel = sel===id?null:id;
+    $("#note").textContent = sel===null?"":"이제 넣을 칸을 누르세요.";
+    $("#note").className="note"; render();
+  }
+  drag=null;
+}
+function put(id,q){
+  S.place[id]=q; S.mark[id]=null; sel=null;
+  $("#note").textContent=""; $("#note").className="note"; render();
+}
+$$(".quad").forEach(q=>q.addEventListener("click",e=>{ if(sel!==null) put(sel,+q.dataset.q); }));
+$("#tray").addEventListener("click",e=>{ if(sel!==null && e.target.id==="tray") put(sel,null); });
+
+$("#grade").onclick=()=>{
+  S.rounds++;
+  let wrong=0;
+  S.cards.forEach(c=>{ const ok=S.place[c.id]===c.q; S.mark[c.id]=ok?"ok":"no"; if(!ok) wrong++; });
+  render();
+  if(wrong===0) return finish();
+  $("#note").className="note no";
+  $("#note").textContent=`${wrong}장이 다른 칸에 있어요. 빨간 카드를 옮긴 뒤 다시 채점해 보세요.`;
+};
+
+function finish(){
+  const st=S.rounds===1?3:S.rounds===2?2:1;
+  if(!best[S.name]||best[S.name]<st){best[S.name]=st;store.set(best)}
+  $("#scoreLine").textContent=`${S.name} — ${stars(st)}`;
+  $("#scoreNote").textContent = S.rounds===1
+    ? "한 번에 네 칸을 다 맞게 채웠어요."
+    : `채점을 ${S.rounds}번 했어요. 옮긴 카드가 어떤 것이었는지 짝과 이야기해 보세요.`;
+  $("#sheet").innerHTML=BOX.map((b,k)=>{
+    const list=S.cards.filter(c=>c.q===k).map(c=>`<li>${c.t}</li>`).join("");
+    return `<section><h3>${b}</h3><ul>${list}</ul></section>`;
+  }).join("");
+  $("#next").hidden=S.i>=DATA.length-1;
+  show("#done"); drawHome();
+}
+
+addEventListener("keydown",e=>{ if(!$("#play").hidden && sel!==null && e.key>="1" && e.key<="4") put(sel,+e.key-1); });
+$("#back").onclick=()=>{show("#home");drawHome()};
+$("#home2").onclick=()=>{show("#home");drawHome()};
+$("#again").onclick=()=>start(S.i);
+$("#next").onclick=()=>start(Math.min(S.i+1,DATA.length-1));
+$("#howto").onclick=()=>$("#dlg").showModal();
+$("#help2").onclick=()=>$("#dlg").showModal();
+$("#close").onclick=()=>$("#dlg").close();
+drawHome(); show("#home");
+</script>
+
+</body></html>

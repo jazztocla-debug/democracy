@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>개념 지도 잇기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 교실 게시판처럼 다정하고 또렷하게. 4학년이 혼자 써도 막히지 않을 말투
+   IDEA: 모눈 공책 위에 개념 은행 낱말 카드를 붙이고 파란 펜으로 선과 동사를 잇는 학급 게시판
+   PICTURE: 지도판 자체가 그림. 노랑 카드(넓은 낱말)·흰 카드(구체적인 낱말), 파란 동사 꼬리표
+   COLOUR and TYPE: 흰 모눈 바탕, 잉크 파랑 #2346c8, 카드 노랑 #ffd84d, 약한 말 빨강 #d83b2d / Jua + Noto Sans KR
+   LAYOUT: 머리줄(이름·점검) → 낱말 서랍 | 지도판 | 선과 문장. 좁으면 지도판·서랍·문장 순으로 쌓기 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fb,#10161f);--paper:light-dark(#ffffff,#18212d);--grid:light-dark(#dfe6f3,#243042);
+--ink:light-dark(#1b2333,#e8edf6);--soft:light-dark(#5b6577,#9aa6b8);--line:light-dark(#d5dbe6,#2c394c);
+--blue:light-dark(#2346c8,#7f9cff);--blue-bg:light-dark(#e8edff,#1e2a4d);
+--yellow:#ffd84d;--yellow-ink:#3b2f00;--card:light-dark(#ffffff,#f3f5f9);--card-ink:#1b2333;
+--red:light-dark(#d83b2d,#ff7a6b);--red-bg:light-dark(#fdeceb,#3a1f1d);--ok:light-dark(#1d7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);padding:0 14px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+input,textarea{font-size:16px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);padding:9px 11px;width:100%}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:14px max(2vw,14px) 10px}
+header h1{font-size:32px;line-height:1.05;margin:0}
+.who{display:flex;gap:8px;align-items:center}.who input{width:7.5em}.who input.num{width:4.5em}
+.tools{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.q{padding:0 max(2vw,14px) 10px;color:var(--soft)}.q b{color:var(--ink)}
+.steps{display:flex;gap:8px;flex-wrap:wrap;padding:0 max(2vw,14px) 12px;list-style:none;margin:0}
+.steps li{display:flex;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px 5px 6px;background:var(--paper);font-size:14px}
+.steps .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--grid);font-weight:700;font-size:13px}
+.steps li.done{border-color:var(--ok)}.steps li.done .dot{background:var(--ok);color:#fff}
+main{display:grid;grid-template-columns:190px minmax(0,1fr) 330px;gap:12px;padding:0 max(2vw,14px) 24px;align-items:start}
+.box{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px}
+.box h2{font-size:20px;margin:0 0 8px}
+.bank .grp{font-size:13px;color:var(--soft);margin:10px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 12px;border-radius:10px;font-weight:500;background:var(--card);color:var(--card-ink);border:1.5px solid #c9d0dc}
+.chip.broad{background:var(--yellow);color:var(--yellow-ink);border-color:#e0b800}
+.chip[disabled]{opacity:.35;cursor:default}
+.board{position:relative;padding:0;overflow:hidden}
+.boardbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1.5px solid var(--line);font-size:14px;color:var(--soft);min-height:62px}
+.boardbar b{color:var(--ink)}
+#map{display:block;width:100%;height:auto;aspect-ratio:10/7;max-height:74vh;touch-action:none;user-select:none;-webkit-user-select:none;
+background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+.node rect{stroke-width:2}.node text{font:500 20px "Noto Sans KR",sans-serif;pointer-events:none}
+.node.sel rect{stroke:var(--blue);stroke-width:4}
+.edge path{fill:none;stroke:var(--blue);stroke-width:3}
+.edge.weak path{stroke:var(--red);stroke-dasharray:8 6}
+.tag rect{fill:var(--blue-bg);stroke:var(--blue);stroke-width:1.5}.tag text{fill:var(--blue);font:700 16px "Noto Sans KR",sans-serif;pointer-events:none}
+.edge.weak .tag rect{fill:var(--red-bg);stroke:var(--red)}.edge.weak .tag text{fill:var(--red)}
+.edge.star .tag rect{stroke-width:3}
+.empty{position:absolute;inset:62px 0 0;display:grid;place-items:center;text-align:center;color:var(--soft);pointer-events:none;padding:20px}
+.list{display:grid;gap:10px;max-height:78vh;overflow-y:auto;padding-right:2px}
+.item{border:1.5px solid var(--line);border-radius:12px;padding:10px}
+.item.weak{border-color:var(--red);background:var(--red-bg)}
+.item.star{border-color:var(--blue);box-shadow:inset 4px 0 0 var(--blue)}
+.lk{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-weight:700;margin-bottom:6px}
+.lk .v{color:var(--blue)}.item.weak .lk .v{color:var(--red)}
+.warn{font-size:14px;color:var(--red);margin:4px 0}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.row button{min-height:36px;font-size:13px;padding:0 9px;border-radius:999px}
+.star-on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.hedge{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.hedge button{min-height:34px;font-size:13px;border-radius:999px}
+.ex{margin-top:8px}.ex label{font-size:14px;color:var(--soft)}
+.muted{color:var(--soft);font-size:14px}
+dialog{border:0;border-radius:18px;padding:20px;max-width:min(560px,94vw);width:100%;background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0005}
+dialog::backdrop{background:#0008}
+dialog h2{font-size:24px;margin:0 0 6px}
+.vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.vgrid button{min-height:44px;padding:0 6px;font-weight:700;color:var(--blue);border-color:var(--blue);background:var(--blue-bg)}
+.vgrid.weak button{color:var(--red);border-color:var(--red);background:var(--red-bg);font-weight:500}
+.dlgfoot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+#shot{max-width:100%;border:1.5px solid var(--line);border-radius:10px}
+@media(max-width:1100px){main{grid-template-columns:minmax(0,1fr)}.board{order:-1}.bank .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.bank .chip{flex:none}}
+@media(max-width:600px){header h1{font-size:26px}.tools{margin-left:0}.vgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.node.new rect{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.6)}}}
+</style>
+</head>
+<body>
+<header>
+  <h1>개념 지도 잇기</h1>
+  <div class="who"><label for="nm" class="muted">이름</label><input id="nm" autocomplete="off"><label for="no" class="muted">번호</label><input id="no" class="num" inputmode="numeric" autocomplete="off"></div>
+  <div class="tools">
+    <button id="undo" type="button">되돌리기</button>
+    <button id="shotBtn" type="button">그림으로 보기</button>
+    <button id="copyBtn" type="button">문장 복사</button>
+    <button id="teach" type="button">선생님</button>
+  </div>
+</header>
+<p class="q">개념적 질문 <b>개념 은행의 낱말들은 서로 어떻게 이어져 있을까?</b></p>
+<ol class="steps" id="steps"></ol>
+<main>
+  <section class="box bank" aria-labelledby="bankh">
+    <h2 id="bankh">개념 은행</h2>
+    <p class="muted" style="margin:0">낱말을 누르면 지도에 붙어요.</p>
+    <div class="grp">넓은 낱말</div><div class="chips" id="broad"></div>
+    <div class="grp">구체적인 낱말</div><div class="chips" id="narrow"></div>
+  </section>
+  <section class="box board" aria-label="개념 지도">
+    <div class="boardbar" id="bar"></div>
+    <svg id="map" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="내 개념 지도">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+      <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+      <marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--red)"/></marker></defs>
+      <g id="edges"></g><g id="nodes"></g>
+    </svg>
+    <div class="empty" id="empty"><div><div class="jua" style="font-size:24px;color:var(--ink)">왼쪽 개념 은행에서 낱말을 골라 붙이세요</div>낱말 하나를 누르고 다른 낱말을 누르면 두 낱말이 선으로 이어져요.</div></div>
+  </section>
+  <section class="box" aria-labelledby="lsth">
+    <h2 id="lsth">선과 문장</h2>
+    <p class="muted" style="margin:0 0 8px">선 하나가 문장 하나예요. 가장 힘센 선 두 개에 ★을 달고 사례를 쓰세요.</p>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+
+<dialog id="vdlg">
+  <h2 id="vtitle">어떤 말로 이을까요?</h2>
+  <p class="muted" id="vsub" style="margin:0"></p>
+  <div class="vgrid" id="vstrong"></div>
+  <p class="muted" style="margin:6px 0 0">힘이 약한 말 — 쓰면 빨간 선이 돼요</p>
+  <div class="vgrid weak" id="vweak"></div>
+  <label for="vown" class="muted">내가 찾은 말</label>
+  <div style="display:flex;gap:6px"><input id="vown" placeholder="예: 대신 정한다" autocomplete="off"><button type="button" id="vownBtn" class="pri">쓰기</button></div>
+  <div class="dlgfoot"><button type="button" id="vswap">방향 바꾸기</button><button type="button" id="vcancel">취소</button></div>
+</dialog>
+
+<dialog id="tdlg">
+  <h2>선생님 설정</h2>
+  <p class="muted" style="margin:0 0 6px">우리 반 개념 은행 낱말을 한 줄에 하나씩 적으세요. 넓은 낱말은 앞에 *를 붙입니다.</p>
+  <textarea id="tbank" rows="10"></textarea>
+  <div class="dlgfoot">
+    <button type="button" id="tdemo">시범 지도 불러오기</button>
+    <button type="button" id="tclear">지도 비우기</button>
+    <button type="button" id="tclose">닫기</button>
+    <button type="button" id="tsave" class="pri">낱말 저장</button>
+  </div>
+  <p class="muted" id="tmsg" style="margin:8px 0 0"></p>
+</dialog>
+
+<dialog id="sdlg">
+  <h2>내 개념 지도</h2>
+  <p class="muted" style="margin:0 0 8px">그림을 길게 누르거나 오른쪽 단추로 눌러 저장하세요. 안 되면 화면을 캡처하세요.</p>
+  <img id="shot" alt="내 개념 지도 그림">
+  <div class="dlgfoot"><button type="button" id="sclose" class="pri">닫기</button></div>
+</dialog>
+
+<script>
+{
+const DEFAULT_BANK=['*민주주의','*독재','*공동체','투표','다수결','회의','선거','토의','만장일치','대표','반장','회장','국회의원','군수','왕','권리','의견','소수 의견','자유','참여','책임','규칙','건의','결정'];
+const STRONG=[['만든다','{A:은} {B:을} 만든다.'],['정한다','{A:은} {B:을} 정한다.'],['바꾼다','{A:은} {B:을} 바꾼다.'],['막는다','{A:은} {B:을} 막는다.'],
+['나눈다','{A:은} {B:을} 나눈다.'],['모은다','{A:은} {B:을} 모은다.'],['맡긴다','{A:은} {B:에게} 일을 맡긴다.'],['뽑는다','{A:은} {B:을} 뽑는다.'],
+['지킨다','{A:은} {B:을} 지킨다.'],['필요하다','{A:에는} {B:이} 필요하다.'],['가능하게 한다','{A:은} {B:을} 가능하게 한다.'],['때문에 생긴다','{A:은} {B} 때문에 생긴다.']];
+const WEAK=[['이다','{A:은} {B:이다}.'],['된다','{A:은} {B:이} 된다.'],['영향을 준다','{A:은} {B:에} 영향을 준다.'],['중요하다','{A:에는} {B:이} 중요하다.']];
+const WEAKWORDS=['이다','된다','되다','영향','중요','좋다','좋은','관련','있다','없다'];
+const HEDGE=['대부분','종종','~할 수 있다','~할 때'];
+const CAN={'만든다':'만들','정한다':'정할','바꾼다':'바꿀','막는다':'막을','나눈다':'나눌','모은다':'모을','맡긴다':'맡길','뽑는다':'뽑을','지킨다':'지킬','한다':'할','생긴다':'생길','필요하다':'필요할','된다':'될','준다':'줄','중요하다':'중요할'};
+const KEY='cmap-v1';
+const $=id=>document.getElementById(id);
+const svg=$('map'),NS='http://www.w3.org/2000/svg';
+let S={name:'',no:'',bank:DEFAULT_BANK.slice(),nodes:[],edges:[]},hist=[],sel=null,pend=null,seq=1;
+
+function load(){try{const t=localStorage.getItem(KEY);if(t){const o=JSON.parse(t);if(o&&Array.isArray(o.nodes))S=Object.assign(S,o)}}catch(e){}
+  seq=1+Math.max(0,...S.nodes.map(n=>n.id),...S.edges.map(e=>e.id))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function snap(){hist.push(JSON.stringify({nodes:S.nodes,edges:S.edges}));if(hist.length>60)hist.shift()}
+
+/* 조사 붙이기 */
+const bat=w=>{const c=w.trim().slice(-1).charCodeAt(0);return c>=0xAC00&&c<=0xD7A3?(c-0xAC00)%28!==0:false};
+const J={'은':['은','는'],'을':['을','를'],'이':['이','가'],'에는':['에는','에는'],'에게':['에게','에게'],'에':['에','에'],'이다':['이다','다']};
+function fill(tpl,a,b){return tpl.replace(/\{([AB])(?::([^}]+))?\}/g,(m,k,j)=>{const w=k==='A'?a:b;if(!j)return w;const p=J[j];return w+(bat(w)?p[0]:p[1])})}
+function tplFor(v){const f=STRONG.concat(WEAK).find(x=>x[0]===v);return f?f[1]:'{A:은} {B:을} '+v+'.'}
+const isWeak=v=>WEAKWORDS.some(w=>v.replace(/\s/g,'').includes(w));
+const broad=w=>S.bank.includes('*'+w);
+const word=s=>s.replace(/^\*/,'').trim();
+const node=id=>S.nodes.find(n=>n.id===id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nw=t=>Math.max(84,30+[...t].length*21);
+
+function renderBank(){
+  const on=new Set(S.nodes.map(n=>n.w));
+  const mk=list=>list.map(s=>{const w=word(s);return `<button type="button" class="chip${s.startsWith('*')?' broad':''}" data-w="${esc(w)}"${on.has(w)?' disabled':''}>${esc(w)}</button>`}).join('');
+  $('broad').innerHTML=mk(S.bank.filter(s=>s.startsWith('*')));$('narrow').innerHTML=mk(S.bank.filter(s=>!s.startsWith('*')&&word(s)));
+}
+function geom(){
+  const g={};S.edges.forEach(e=>{const k=[e.a,e.b].sort().join('-');(g[k]=g[k]||[]).push(e)});
+  const out=[];
+  Object.values(g).forEach(arr=>arr.forEach((e,i)=>{
+    const A=node(e.a),B=node(e.b);if(!A||!B)return;
+    const off=arr.length===1?0:(i-(arr.length-1)/2)*70*(e.a<e.b?1:-1);
+    const mx=(A.x+B.x)/2,my=(A.y+B.y)/2,dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1;
+    const cx=mx-dy/L*off,cy=my+dx/L*off;
+    const clip=(N,tx,ty)=>{const hw=nw(N.w)/2+4,hh=28,ux=tx-N.x,uy=ty-N.y,t=Math.min(hw/Math.abs(ux||1e-6),hh/Math.abs(uy||1e-6));return[N.x+ux*t,N.y+uy*t]};
+    const p1=clip(A,cx,cy),p2=clip(B,cx,cy);
+    out.push({e,d:`M${p1[0].toFixed(1)} ${p1[1].toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`,lx:.25*p1[0]+.5*cx+.25*p2[0],ly:.25*p1[1]+.5*cy+.25*p2[1]});
+  }));return out;
+}
+function renderMap(fresh){
+  $('edges').innerHTML=geom().map(({e,d,lx,ly})=>{const wk=isWeak(e.v),tw=[...e.v].length*16+22+(e.star?18:0);
+    return `<g class="edge${wk?' weak':''}${e.star?' star':''}" data-e="${e.id}"><path d="${d}" marker-end="url(#${wk?'arR':'arB'})"/><path d="${d}" stroke="transparent" stroke-width="22" style="stroke:transparent"/>
+    <g class="tag" style="cursor:pointer"><rect x="${(lx-tw/2).toFixed(1)}" y="${(ly-15).toFixed(1)}" width="${tw}" height="30" rx="8"/><text x="${lx.toFixed(1)}" y="${(ly+6).toFixed(1)}" text-anchor="middle">${e.star?'★ ':''}${esc(e.v)}</text></g></g>`}).join('');
+  $('nodes').innerHTML=S.nodes.map(n=>{const w=nw(n.w),b=broad(n.w);
+    return `<g class="node${sel===n.id?' sel':''}${fresh===n.id?' new':''}" data-n="${n.id}" transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})" style="cursor:grab">
+    <rect x="${-w/2}" y="-24" width="${w}" height="48" rx="12" style="fill:${b?'var(--yellow)':'var(--card)'};stroke:${b?'#e0b800':'#9aa5b8'};transform-box:fill-box;transform-origin:center"/>
+    <text text-anchor="middle" y="7" style="fill:${b?'var(--yellow-ink)':'var(--card-ink)'}">${esc(n.w)}</text></g>`}).join('');
+  $('empty').style.display=S.nodes.length?'none':'grid';
+  const s=sel&&node(sel);
+  $('bar').innerHTML=s?`<span><b>${esc(s.w)}</b> 골랐어요. 이을 낱말을 누르세요.</span><button type="button" id="desel">그만 고르기</button><button type="button" id="delN">이 낱말 떼기</button>`
+    :`<span>낱말을 <b>끌면</b> 옮겨지고, <b>누르면</b> 골라져요. 동사 꼬리표를 누르면 고칠 수 있어요.</span>`;
+}
+function renderList(){
+  if(!S.edges.length){$('list').innerHTML='<p class="muted">아직 선이 없어요. 낱말 두 개를 차례로 눌러 이어 보세요.</p>';return}
+  $('list').innerHTML=S.edges.map((e,i)=>{const A=node(e.a),B=node(e.b);if(!A||!B)return'';const wk=isWeak(e.v);
+    return `<div class="item${wk?' weak':''}${e.star?' star':''}" data-e="${e.id}">
+      <div class="lk"><span>${i+1}.</span><span>${esc(A.w)}</span><span class="v">— ${esc(e.v)} →</span><span>${esc(B.w)}</span></div>
+      ${wk?'<p class="warn">힘이 약한 말이에요. <b>어떻게? 왜?</b>를 물어 더 힘센 말로 바꿔 보세요.</p>':''}
+      <label class="muted" for="s${e.id}">내 문장</label><input id="s${e.id}" class="sent" value="${esc(e.s)}" autocomplete="off">
+      <div class="hedge">${HEDGE.map(h=>`<button type="button" data-h="${esc(h)}">+ ${esc(h)}</button>`).join('')}</div>
+      ${e.star?`<div class="ex"><label for="x${e.id}">예를 들면 (이 문장을 보여 주는 사례)</label><input id="x${e.id}" class="exin" value="${esc(e.x||'')}" placeholder="예: 우리 반 학급 회의에서…" autocomplete="off"></div>`:''}
+      <div class="row"><button type="button" class="st${e.star?' star-on':''}">${e.star?'★ 힘센 선':'☆ 힘센 선으로'}</button><button type="button" class="ed">말 바꾸기</button><button type="button" class="rs">처음대로</button><button type="button" class="dl">선 지우기</button></div></div>`}).join('');
+}
+function renderSteps(){
+  const strong=S.edges.filter(e=>!isWeak(e.v)).length,weak=S.edges.length-strong,stars=S.edges.filter(e=>e.star&&(e.x||'').trim()).length;
+  const st=[[S.nodes.length>=6,`낱말 6개 이상 붙이기 (${S.nodes.length})`],[strong>=5,`힘센 선 5개 이상 (${strong})`],[S.edges.length>0&&weak===0,`약한 말 고치기 (${weak}개 남음)`],[stars>=2,`★ 선 두 개에 사례 쓰기 (${stars}/2)`]];
+  $('steps').innerHTML=st.map(([ok,t],i)=>`<li class="${ok?'done':''}"><span class="dot">${ok?'✓':i+1}</span>${esc(t)}</li>`).join('');
+}
+function render(fresh){renderBank();renderMap(fresh);renderList();renderSteps();save()}
+
+/* 좌표 */
+function pt(ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function addNode(w){
+  if(S.nodes.some(n=>n.w===w))return;snap();
+  const k=S.nodes.length,cols=4,r=Math.floor(k/cols),x=110+(k%cols)*180+(r%2)*70,y=70+(r*110)%440;
+  const n={id:seq++,w,x:Math.min(x,720),y};S.nodes.push(n);render(n.id);
+}
+/* 끌기와 누르기 */
+let drag=null;
+svg.addEventListener('pointerdown',ev=>{
+  const g=ev.target.closest('.node'),t=ev.target.closest('.edge');
+  if(g){const n=node(+g.dataset.n),p=pt(ev);drag={n,dx:n.x-p.x,dy:n.y-p.y,sx:ev.clientX,sy:ev.clientY,moved:false,snapped:false};svg.setPointerCapture(ev.pointerId);ev.preventDefault();return}
+  if(t)return;
+  if(sel){sel=null;renderMap()}
+});
+svg.addEventListener('click',ev=>{const t=ev.target.closest('.edge');if(t&&!drag)openVerb(S.edges.find(e=>e.id===+t.dataset.e))});
+svg.addEventListener('pointermove',ev=>{
+  if(!drag)return;
+  if(!drag.moved&&Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)<6)return;
+  if(!drag.snapped){snap();drag.snapped=true}
+  drag.moved=true;const p=pt(ev),w=nw(drag.n.w)/2;
+  drag.n.x=Math.max(w,Math.min(800-w,p.x+drag.dx));drag.n.y=Math.max(26,Math.min(534,p.y+drag.dy));renderMap();
+});
+svg.addEventListener('pointerup',ev=>{
+  if(!drag)return;const d=drag;drag=null;
+  if(d.moved){save();return}
+  const id=d.n.id;
+  if(sel===null){sel=id;renderMap()}
+  else if(sel===id){sel=null;renderMap()}
+  else{pend={a:sel,b:id,edit:null};sel=null;renderMap();setTimeout(()=>openVerb(null),80)}
+});
+svg.addEventListener('pointercancel',()=>{drag=null});
+
+/* 동사 고르기 */
+function openVerb(e){
+  if(e)pend={a:e.a,b:e.b,edit:e.id};
+  const A=node(pend.a),B=node(pend.b);
+  $('vsub').textContent=`${A.w}  →  ?  →  ${B.w}`;
+  $('vown').value=e&&!STRONG.concat(WEAK).some(x=>x[0]===e.v)?e.v:'';
+  $('vdlg').showModal();
+}
+function pick(v){
+  v=v.trim();if(!v||!pend)return;
+  const A=node(pend.a),B=node(pend.b);snap();
+  if(pend.edit!=null){const e=S.edges.find(x=>x.id===pend.edit);e.a=pend.a;e.b=pend.b;e.v=v;e.s=fill(tplFor(v),A.w,B.w)}
+  else S.edges.push({id:seq++,a:pend.a,b:pend.b,v,s:fill(tplFor(v),A.w,B.w),star:false,x:''});
+  pend=null;$('vdlg').close();render();
+}
+$('vstrong').innerHTML=STRONG.map(([v])=>`<button type="button" data-v="${esc(v)}">${esc(v)}</button>`).join('');
+$('vweak').innerHTML=WEAK.map(([v])=>`<button type="button" data-v="${esc(v)}">${esc(v)}</button>`).join('');
+$('vdlg').addEventListener('click',ev=>{const b=ev.target.closest('[data-v]');if(b)pick(b.dataset.v)});
+$('vownBtn').onclick=()=>pick($('vown').value);
+$('vown').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();pick($('vown').value)}});
+$('vswap').onclick=()=>{if(!pend)return;[pend.a,pend.b]=[pend.b,pend.a];$('vsub').textContent=`${node(pend.a).w}  →  ?  →  ${node(pend.b).w}`};
+$('vcancel').onclick=()=>{pend=null;$('vdlg').close()};
+$('vdlg').addEventListener('close',()=>{pend=null});
+
+/* 개념 은행 */
+document.querySelector('.bank').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(b&&!b.disabled)addNode(b.dataset.w)});
+$('bar').addEventListener('click',ev=>{
+  if(ev.target.id==='desel'){sel=null;renderMap()}
+  if(ev.target.id==='delN'&&sel){snap();S.edges=S.edges.filter(e=>e.a!==sel&&e.b!==sel);S.nodes=S.nodes.filter(n=>n.id!==sel);sel=null;render()}
+});
+
+/* 선과 문장 */
+$('list').addEventListener('input',ev=>{const it=ev.target.closest('.item');if(!it)return;const e=S.edges.find(x=>x.id===+it.dataset.e);
+  if(ev.target.classList.contains('sent'))e.s=ev.target.value;if(ev.target.classList.contains('exin')){e.x=ev.target.value;renderSteps()}save()});
+$('list').addEventListener('click',ev=>{
+  const it=ev.target.closest('.item');if(!it)return;const e=S.edges.find(x=>x.id===+it.dataset.e),b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.h){const inp=it.querySelector('.sent'),h=b.dataset.h;
+    if(h==='대부분'||h==='종종')e.s=h+' '+e.s.replace(/^(대부분|종종)\s*/,'');
+    else if(h==='~할 때')e.s='____할 때 '+e.s;
+    else if(!e.s.includes('수 있다')){const m=e.s.trim().replace(/\.$/,'').match(/^(.*?)(\S+)$/);
+      if(m&&CAN[m[2]])e.s=m[1]+CAN[m[2]]+' 수 있다.';else if(m&&/한다$/.test(m[2]))e.s=m[1]+m[2].replace(/한다$/,'할')+' 수 있다.';else e.s=e.s.replace(/\.$/,'')+' (수 있다로 고쳐 쓰기)'}
+    inp.value=e.s;save();inp.focus();return}
+  if(b.classList.contains('st')){if(!e.star&&S.edges.filter(x=>x.star).length>=2){b.textContent='★은 두 개까지예요';return}snap();e.star=!e.star;render();return}
+  if(b.classList.contains('ed')){openVerb(e);return}
+  if(b.classList.contains('rs')){snap();e.s=fill(tplFor(e.v),node(e.a).w,node(e.b).w);render();return}
+  if(b.classList.contains('dl')){snap();S.edges=S.edges.filter(x=>x!==e);render()}
+});
+
+/* 머리줄 */
+$('nm').value=S.name;$('no').value=S.no;
+$('nm').addEventListener('input',()=>{S.name=$('nm').value;save()});$('no').addEventListener('input',()=>{S.no=$('no').value;save()});
+$('undo').onclick=()=>{const h=hist.pop();if(!h)return;const o=JSON.parse(h);S.nodes=o.nodes;S.edges=o.edges;sel=null;render()};
+function text(){
+  const head=`개념 지도 — ${S.no?S.no+'번 ':''}${S.name||'이름 없음'}`;
+  const body=S.edges.map((e,i)=>{const A=node(e.a),B=node(e.b);return `${i+1}. ${A.w} —${e.v}→ ${B.w}\n   ${e.star?'★ ':''}${e.s}${e.star&&e.x?`\n   예를 들면: ${e.x}`:''}`}).join('\n');
+  return head+'\n'+body;
+}
+$('copyBtn').onclick=async()=>{const b=$('copyBtn');try{await navigator.clipboard.writeText(text());b.textContent='복사했어요'}catch(e){b.textContent='복사가 막혔어요'}setTimeout(()=>b.textContent='문장 복사',1600)};
+$('shotBtn').onclick=()=>{
+  const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim();
+  const c=svg.cloneNode(true);c.setAttribute('xmlns',NS);c.setAttribute('width','800');c.setAttribute('height','600');c.setAttribute('viewBox','0 -40 800 600');
+  const st=document.createElementNS(NS,'style');
+  st.textContent=`text{font-family:sans-serif}.node text{font:500 20px sans-serif}.tag text{font:700 16px sans-serif;fill:#2346c8}.tag rect{fill:#e8edff;stroke:#2346c8}.edge path{fill:none;stroke:#2346c8;stroke-width:3}.edge.weak path{stroke:#d83b2d;stroke-dasharray:8 6}.edge.weak .tag rect{fill:#fdeceb;stroke:#d83b2d}.edge.weak .tag text{fill:#d83b2d}`;
+  c.prepend(st);
+  c.querySelectorAll('rect,text,path').forEach(el=>{const s=el.getAttribute('style');if(s)el.setAttribute('style',s.replace(/var\(--yellow-ink\)/g,'#3b2f00').replace(/var\(--yellow\)/g,'#ffd84d').replace(/var\(--card-ink\)/g,'#1b2333').replace(/var\(--card\)/g,'#ffffff').replace(/var\(--blue\)/g,'#2346c8').replace(/var\(--red\)/g,'#d83b2d'))});
+  const bg=document.createElementNS(NS,'rect');bg.setAttribute('x','0');bg.setAttribute('y','-40');bg.setAttribute('width','800');bg.setAttribute('height','600');bg.setAttribute('fill','#ffffff');c.insertBefore(bg,st.nextSibling);
+  const tt=document.createElementNS(NS,'text');tt.setAttribute('x','20');tt.setAttribute('y','-12');tt.setAttribute('style','font:700 20px sans-serif;fill:#1b2333');tt.textContent=`${S.no?S.no+'번 ':''}${S.name||''} 개념 지도`;c.insertBefore(tt,bg.nextSibling);
+  const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c));
+  const img=new Image();img.onload=()=>{try{const cv=document.createElement('canvas');cv.width=1600;cv.height=1200;const x=cv.getContext('2d');x.scale(2,2);x.drawImage(img,0,0);$('shot').src=cv.toDataURL('image/png')}catch(e){$('shot').src=url}$('sdlg').showModal()};
+  img.onerror=()=>{$('shot').src=url;$('sdlg').showModal()};img.src=url;
+};
+$('sclose').onclick=()=>$('sdlg').close();
+
+/* 선생님 */
+$('teach').onclick=()=>{$('tbank').value=S.bank.join('\n');$('tmsg').textContent='';$('tdlg').showModal()};
+$('tclose').onclick=()=>$('tdlg').close();
+$('tsave').onclick=()=>{const l=$('tbank').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!l.length){$('tmsg').textContent='낱말이 하나도 없어요.';return}S.bank=[...new Set(l)];render();$('tmsg').textContent=`낱말 ${S.bank.length}개를 저장했어요.`};
+$('tclear').onclick=()=>{if($('tclear').dataset.sure!=='1'){$('tclear').dataset.sure='1';$('tclear').textContent='한 번 더 누르면 비워요';return}
+  snap();S.nodes=[];S.edges=[];$('tclear').dataset.sure='';$('tclear').textContent='지도 비우기';render();$('tmsg').textContent='지도를 비웠어요. 되돌리기로 살릴 수 있어요.'};
+$('tdemo').onclick=()=>{
+  snap();const W=[['회의',130,90],['의견',400,80],['투표',130,290],['대표',400,280],['*독재',670,90],['참여',670,290],['규칙',540,470],['*민주주의',200,470]];
+  S.nodes=W.map(([w,x,y],i)=>({id:100+i,w:word(w),x,y}));
+  W.forEach(([w])=>{if(!S.bank.some(s=>word(s)===word(w)))S.bank.push(w)});
+  const E=[[100,101,'모은다'],[102,103,'뽑는다'],[104,101,'막는다'],[105,106,'바꾼다'],[107,105,'필요하다'],[103,101,'영향을 준다']];
+  S.edges=E.map(([a,b,v],i)=>({id:200+i,a,b,v,s:fill(tplFor(v),node(a).w,node(b).w),star:false,x:''}));
+  seq=300;$('tdlg').close();render();
+};
+
+load();render();
+}
+</script>
+</body>
+</html>

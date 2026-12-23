@@ -1,0 +1,589 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>아고라 문답소</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+/* 배치: 왼쪽은 철학자와 나누는 문답 마당, 오른쪽은 기둥이 하나씩 서는 탐구 신전과 생각 기록 */
+:root{
+  --marble:#EDF0F4; --surface:#FFFFFF; --stone:#DDE3EC; --line:#C3CCDA;
+  --ink:#1C2740; --muted:#566179; --aegean:#2D5AA6; --on-aegean:#FFFFFF;
+  --laurel:#B5862A; --laurel-soft:#F4E9CF; --olive:#56763A; --warn:#A8502E;
+  --display:"Jua","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --fs:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --marble:#0F1628; --surface:#172139; --stone:#1F2B47; --line:#33415F;
+  --ink:#E7ECF5; --muted:#9AA6BE; --aegean:#7FA5EC; --on-aegean:#0F1628;
+  --laurel:#E0B65A; --laurel-soft:#3A3220; --olive:#9BBE6C; --warn:#E89170; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --marble:#0F1628; --surface:#172139; --stone:#1F2B47; --line:#33415F;
+  --ink:#E7ECF5; --muted:#9AA6BE; --aegean:#7FA5EC; --on-aegean:#0F1628;
+  --laurel:#E0B65A; --laurel-soft:#3A3220; --olive:#9BBE6C; --warn:#E89170; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--marble);color:var(--ink);font-family:var(--body);font-size:var(--fs);line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body.big{--fs:20px}
+button,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--laurel);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-block:16px 24px;display:flex;flex-direction:column;gap:14px;min-height:100%}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.brand{display:flex;align-items:center;gap:12px;flex:1 1 280px;min-width:0}
+.brand canvas{width:44px;height:44px;image-rendering:pixelated;border-radius:8px;background:var(--stone)}
+h1{font-family:var(--display);font-weight:400;font-size:1.7em;line-height:1.1;margin:0;letter-spacing:.02em}
+.sub{margin:0;color:var(--muted);font-size:.85em}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:6px 14px;cursor:pointer;font-size:.88em}
+.seg button[aria-pressed="true"]{background:var(--aegean);color:var(--on-aegean)}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.ghost{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.88em}
+.ghost:hover{border-color:var(--aegean)}
+.status{font-size:.78em;color:var(--muted);width:100%}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;flex:1;min-height:0}
+@media (max-width:880px){.main{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+
+/* 문답 마당 */
+.agora{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:560px;min-width:0}
+.topicbar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1.5px solid var(--line);flex-wrap:wrap}
+.topicbar .q{font-family:var(--display);font-size:1.15em;flex:1;min-width:0}
+.stagechip{font-size:.78em;padding:3px 10px;border-radius:999px;background:var(--laurel-soft);color:var(--ink);letter-spacing:.03em;white-space:nowrap}
+.log{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px;max-height:62vh}
+@media (max-width:880px){.log{max-height:none}}
+.msg{display:flex;gap:10px;align-items:flex-start;max-width:92%}
+.msg .av{flex:0 0 auto;width:52px;text-align:center}
+.msg .av canvas{width:48px;height:48px;image-rendering:pixelated;border-radius:10px;background:var(--stone);display:block;margin:0 auto}
+.msg .av span{display:block;font-size:.68em;color:var(--muted);margin-top:2px;white-space:nowrap}
+.bubble{background:var(--marble);border:1.5px solid var(--line);border-radius:4px 14px 14px 14px;padding:10px 14px;min-width:0;overflow-wrap:anywhere}
+.msg.A .bubble{border-color:var(--laurel);background:var(--laurel-soft)}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.msg.me .bubble{background:var(--aegean);color:var(--on-aegean);border-color:var(--aegean);border-radius:14px 4px 14px 14px}
+.msg.note{align-self:center;max-width:100%}
+.msg.note .bubble{background:none;border:1.5px dashed var(--line);color:var(--muted);font-size:.85em;border-radius:10px}
+.counter{display:block;margin:8px 0;padding:8px 12px;border-left:4px solid var(--warn);background:var(--surface);border-radius:0 8px 8px 0}
+.frame{display:inline-block;margin-top:6px;padding:4px 10px;border:1.5px dashed var(--aegean);border-radius:8px;font-family:var(--display)}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+.stop{margin-left:8px;font-size:.8em;border:0;background:none;color:var(--warn);text-decoration:underline;cursor:pointer}
+
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:10px}
+.topic{text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:transform .15s,border-color .15s}
+.topic:hover{border-color:var(--aegean);transform:translateY(-2px)}
+.topic b{font-family:var(--display);font-weight:400;font-size:1.05em;line-height:1.35}
+.topic small{color:var(--muted);font-size:.8em}
+
+.compose{border-top:1.5px solid var(--line);padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--marble);border-radius:999px;padding:4px 12px;font-size:.82em;cursor:pointer}
+.chip:hover{border-color:var(--aegean)}
+.chip.opt{border-color:var(--laurel)}
+.row{display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;min-width:0;resize:none;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--marble);min-height:52px;max-height:160px;line-height:1.5}
+textarea:focus{border-color:var(--aegean);outline:none}
+.send{border:0;background:var(--aegean);color:var(--on-aegean);border-radius:12px;padding:12px 18px;font-family:var(--display);font-size:1.05em;cursor:pointer;white-space:nowrap}
+.send:disabled{opacity:.45;cursor:not-allowed}
+.hintline{font-size:.76em;color:var(--muted)}
+
+/* 탐구 신전 */
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h2{font-family:var(--display);font-weight:400;font-size:1.1em;margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h2 small{font-family:var(--body);font-size:.72em;color:var(--muted)}
+.temple svg{width:100%;height:auto;display:block}
+.temple .ped,.temple .arch,.temple .col,.temple .step{fill:var(--stone);stroke:var(--line);stroke-width:1.5}
+.temple .col.lit{fill:var(--laurel);stroke:var(--laurel)}
+.temple .col.now{fill:var(--laurel-soft);stroke:var(--laurel);stroke-dasharray:4 3}
+.temple.done .ped,.temple.done .arch{fill:var(--laurel);stroke:var(--laurel)}
+.temple .ped-txt{fill:var(--muted);font-family:var(--display);font-size:13px}
+.temple.done .ped-txt{fill:var(--surface)}
+.collabels{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;text-align:center;font-size:.66em;color:var(--muted);line-height:1.25;margin-top:4px}
+.collabels .lit{color:var(--ink)}
+.collabels .now{color:var(--laurel);font-weight:700}
+.who{display:flex;gap:6px;font-size:.72em;color:var(--muted);margin-top:8px;justify-content:space-between}
+.who i{font-style:normal;padding:1px 8px;border-radius:999px;border:1px solid var(--line)}
+
+.rec{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.rec li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px;font-size:.88em;align-items:baseline}
+.rec li b{font-weight:400;color:var(--muted);font-size:.86em}
+.rec li span{overflow-wrap:anywhere}
+.rec li.empty span{color:var(--line)}
+.grow{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:10px;background:var(--marble);margin-bottom:10px;font-size:.88em}
+.grow .arrow{color:var(--laurel);font-family:var(--display);font-size:.9em}
+.grow .t{font-size:.78em;color:var(--muted)}
+.copyrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.copied{font-size:.78em;color:var(--olive);align-self:center}
+.lens{font-size:.8em;color:var(--muted);margin:0}
+.lens b{color:var(--ink);font-weight:400}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <canvas id="logo" width="16" height="16" aria-hidden="true"></canvas>
+      <div>
+        <h1>아고라 문답소</h1>
+        <p class="sub">소크라테스와 아리스토텔레스에게 묻고 답하며 민주주의와 자치를 탐구해요</p>
+      </div>
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="문답 방식">
+        <button id="mOff" aria-pressed="true">기본 문답</button>
+        <button id="mAi" hidden aria-pressed="false" disabled title="AI 연결을 확인하는 중이에요">AI 철학자</button>
+      </div>
+      <button class="ghost" id="bigBtn" aria-pressed="false">큰 글씨</button>
+      <button class="ghost" id="resetBtn">처음으로</button>
+    </div>
+    <div class="status" id="status">물음을 고르고 철학자의 질문에 답하며 생각을 넓혀요.</div>
+  </header>
+
+  <div class="main">
+    <section class="agora" aria-label="문답">
+      <div class="topicbar">
+        <div class="q" id="topicTitle">탐구할 물음을 골라요</div>
+        <span class="stagechip" id="stageChip">준비</span>
+      </div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="compose">
+        <div class="chips" id="chips"></div>
+        <div class="row">
+          <textarea id="inp" rows="2" placeholder="물음을 먼저 골라 주세요" disabled></textarea>
+          <button class="send" id="sendBtn" disabled>말하기</button>
+        </div>
+        <div class="hintline">엔터를 누르면 보내져요 · 줄을 바꾸려면 시프트+엔터 · "모르겠어요"라고 해도 괜찮아요</div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="card temple" id="temple">
+        <h2>탐구 신전 <small id="colCount">기둥 0 / 6</small></h2>
+        <svg viewBox="0 0 240 130" role="img" aria-label="여섯 기둥이 선 신전, 탐구 단계를 마칠 때마다 기둥이 하나씩 빛나요">
+          <polygon class="ped" points="14,34 120,6 226,34"/>
+          <text class="ped-txt" x="120" y="29" text-anchor="middle" id="pedTxt">탐구</text>
+          <rect class="arch" x="14" y="36" width="212" height="10"/>
+          <g id="cols"></g>
+          <rect class="step" x="10" y="110" width="220" height="8"/>
+          <rect class="step" x="4" y="118" width="232" height="8"/>
+        </svg>
+        <div class="collabels" id="colLabels"></div>
+        <div class="who"><i>소크라테스 · 기둥 1~4</i><i>아리스토텔레스 · 기둥 5~6</i></div>
+      </div>
+
+      <div class="card">
+        <h2>나의 탐구 기록 <small id="recTopic"></small></h2>
+        <div class="grow" id="grow" hidden>
+          <span class="t">처음 생각</span><span id="g1"></span>
+          <span class="arrow">↓ 여러 이야기를 듣고 고쳐 본 생각</span><span id="g2"></span>
+        </div>
+        <ul class="rec" id="rec"></ul>
+        <div class="copyrow">
+          <button class="ghost" id="copyBtn">기록 복사하기</button>
+          <span class="copied" id="copied" hidden>복사했어요</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>두 철학자는 이렇게 물어요</h2>
+        <p class="lens"><b>소크라테스는 이렇게 물어요</b> 네 생각은 뭐니? 왜 그렇게 생각해? 이럴 땐 어떨까? 그럼 생각을 고쳐 볼까?</p>
+        <p class="lens" style="margin-top:6px"><b>아리스토텔레스는 이렇게 물어요</b> 몇 가지로 나눠 볼까? 이건 무엇을 위해 있을까?</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+/* ---------- 픽셀 초상 ---------- */
+const PAL={'.':null,s:'#F1C9A0',S:'#D9A57A',w:'#F4F4F0',W:'#C9CCD2',e:'#2A2320',n:'#C98F64',m:'#9B5A48',
+  r:'#3F6DB5',R:'#2C4F8A',h:'#4A3326',b:'#5A3D2C',g:'#D9A932',o:'#C3863B',O:'#9C6528',l:'#5E8C3A'};
+const SOC=[
+'................',
+'.....ssssss.....',
+'....ssssssss....',
+'...wssssssssw...',
+'..wwseessseeww..',
+'..wwssssssssww..',
+'...wsssnnsssw...',
+'...wwssssssww...',
+'..wwwwmmmmwwww..',
+'..wwwwwwwwwwww..',
+'...wwwwwwwwww...',
+'....wwwwwwww....',
+'..rrrwwwwwwrrr..',
+'.rrrrrwwwwrrrrr.',
+'.rrrRrrrrrrRrrr.',
+'rrrrRrrrrrrRrrrr'];
+const ARI=[
+'................',
+'....hhhhhhhh....',
+'...hhhhhhhhhh...',
+'..lglglglglglg..',
+'...hssssssssh...',
+'...hseessseeh...',
+'...ssssssssss...',
+'...sssssnssss...',
+'...bssssssssb...',
+'...bbsmmmmsbb...',
+'....bbbbbbbb....',
+'.....bbbbbb.....',
+'..ooossssssooo..',
+'.ooooooooooooo..',
+'.oooOooooooOooo.',
+'ooooOooooooOoooo'];
+const KID=[
+'................',
+'....hhhhhhhh....',
+'...hhhhhhhhhh...',
+'...hhhhhhhhhh...',
+'...hssssssssh...',
+'...ssessssesss..',
+'...ssssssssss...',
+'...ssssnnssss...',
+'....ssmmmmss....',
+'.....ssssss.....',
+'......ssss......',
+'....rrrrrrrr....',
+'...rrrrrrrrrr...',
+'..rrrRrrrrRrrr..',
+'..rrrRrrrrRrrr..',
+'..rrrRrrrrRrrr..'];
+function draw(cv,grid){const c=cv.getContext('2d');c.clearRect(0,0,16,16);
+  grid.forEach((row,y)=>{row.padEnd(16,'.').slice(0,16).split('').forEach((ch,x)=>{const col=PAL[ch];if(col){c.fillStyle=col;c.fillRect(x,y,1,1)}})})}
+function portrait(who){const cv=document.createElement('canvas');cv.width=16;cv.height=16;draw(cv,who==='S'?SOC:who==='A'?ARI:KID);return cv}
+draw(document.getElementById('logo'),SOC);
+
+/* ---------- 물음 꾸러미 ---------- */
+const TOPICS=[
+{id:'demo',noun:'민주주의',title:'민주주의란 무엇일까?',tag:'민주주의 · 함께 정하기',
+ open:'안녕, 나는 소크라테스야. 나는 아는 것이 없어서 늘 묻기만 한단다. 그래서 너에게 묻고 싶어. 민주주의란 무엇이라고 생각하니?',
+ easy:'괜찮아. 모른다는 걸 아는 것이 지혜의 시작이란다. 쉽게 물어볼게. 우리 반에서 무언가를 정할 때 보통 어떻게 정하니? 그 모습을 떠올려 말해 보렴.',
+ counters:['우리 반 25명 가운데 13명이 "청소는 한 친구에게 모두 맡기자"에 손을 들었어. 많은 사람이 찬성했으니 이것도 민주주의일까?',
+  '어떤 마을은 투표를 하는데 후보가 딱 한 명뿐이래. 투표를 했으니 민주주의일까?',
+  '반장이 혼자 정했는데, 마침 모두가 좋아하는 결정이었어. 모두가 좋아하니 민주주의일까?'],
+ frame:'민주주의는 ______이다.',
+ classify:{q:'다스리는 사람은 "한 사람"일 때도, "몇 사람"일 때도, "많은 사람"일 때도 있단다. 네가 생각한 민주주의는 어디에 들어갈까? 다스리는 사람이 모두를 위해서 하는지, 자기만을 위해서 하는지도 중요할까?',
+  opts:['한 사람이 다스린다','몇 사람이 다스린다','많은 사람이 다스린다']},
+ telos:'세상 모든 것에는 쓰임이 있단다. 의자는 앉으려고, 연필은 쓰려고 있지. 그렇다면 민주주의는 무엇을 위해 있는 걸까?'},
+{id:'major',noun:'다수결',title:'다수결로 정하면 언제나 옳을까?',tag:'다수결 · 적은 쪽 의견',
+ open:'안녕, 나는 소크라테스야. 다수결은 많은 사람이 찬성한 쪽으로 정하는 방법이지. 그럼 묻고 싶구나. 다수결로 정하면 언제나 옳을까?',
+ easy:'괜찮아, 천천히 생각해 보자. 우리 반에서 손을 들어 정했던 일을 하나 떠올려 보렴. 그때 모두 만족했니?',
+ counters:['급식 메뉴를 다수결로 정했어. 그런데 땅콩을 먹으면 아픈 친구 두 명은 그 메뉴를 먹을 수 없대. 그래도 옳은 결정일까?',
+  '아주 옛날에는 사람들 대부분이 지구가 평평하다고 믿었어. 많은 사람이 믿으면 그것이 사실이 될까?',
+  '10명 가운데 6명은 "조금 좋아요", 4명은 "정말 싫어요"라고 했어. 6명이 많으니 그걸로 끝일까?'],
+ frame:'다수결은 ______할 때 쓰기 좋은 방법이다.',
+ classify:{q:'정하는 일에도 여러 종류가 있단다. "사실을 밝히는 일", "좋아하는 것을 고르는 일", "누군가의 권리가 걸린 일". 다수결이 가장 잘 맞는 일은 어떤 종류일까?',
+  opts:['사실을 밝히는 일','좋아하는 것을 고르는 일','누군가의 권리가 걸린 일']},
+ telos:'사람들은 왜 다수결이라는 방법을 만들어 쓰게 되었을까? 다수결은 무엇을 위한 방법일까?'},
+{id:'self',noun:'자치',title:'스스로 다스린다는 건 무엇일까?',tag:'자치 · 스스로 하기',
+ open:'안녕, 나는 소크라테스야. "자치"라는 말을 들어 보았니? "스스로 다스린다"는 뜻이란다. 우리가 스스로 다스린다는 건 어떤 모습일까?',
+ easy:'괜찮아. 그럼 이렇게 물어볼게. 선생님이 시키지 않았는데도 우리 반 친구들이 스스로 해낸 일이 있니?',
+ counters:['선생님이 안 계셔서 모두 제멋대로 놀았어. 스스로 했으니 이것도 자치일까?',
+  '학급 회의에서 정한 규칙을 아무도 지키지 않아. 그래도 자치를 한 걸까?',
+  '늘 몇몇 친구만 회의에 나와서 정해. 그래도 "우리 반"이 스스로 다스린 걸까?'],
+ frame:'자치는 ______하는 것이다.',
+ classify:{q:'자치를 하는 곳은 크기가 여러 가지란다. 우리 반, 우리 학교, 우리 지역. 사람이 많아지고 곳이 커지면 무엇이 가장 크게 달라질까?',
+  opts:['모두 모이기 어려워진다','대표가 필요해진다','규칙이 더 많이 필요해진다']},
+ telos:'사람들은 왜 남이 정해 주는 대로만 살지 않고 스스로 다스리려 할까? 자치는 무엇을 위해 있을까?'},
+{id:'rule',noun:'규칙',title:'우리 반 규칙은 누가 정해야 할까?',tag:'규칙 · 함께 만들기',
+ open:'안녕, 나는 소크라테스야. 우리 반에는 여러 규칙이 있지. 그 규칙은 누가 정해야 한다고 생각하니?',
+ easy:'괜찮아. 지금 우리 반에 있는 규칙 하나를 떠올려 보렴. 그 규칙은 누가 만들었을까?',
+ counters:['모두가 함께 정하기로 했는데, 25명이 한 가지를 정하는 데 3시간이 걸렸어. 그래도 꼭 모두가 정해야 할까?',
+  '선생님이 정한 "복도에서 뛰지 않기" 덕분에 다치는 친구가 줄었어. 학생이 정하지 않은 규칙은 나쁜 규칙일까?',
+  '1학년 동생들은 아직 규칙을 잘 몰라. 동생들 반 규칙도 동생들이 정해야 할까?'],
+ frame:'규칙은 ______이/가 정하는 것이 좋다. 왜냐하면 ______.',
+ classify:{q:'규칙도 나누어 볼 수 있단다. "안전을 지키는 규칙", "함께 쓰는 물건에 대한 규칙", "놀이나 좋아하는 것에 대한 규칙". 누가 정하면 좋을지가 종류마다 다를까? 하나를 골라 생각해 보렴.',
+  opts:['안전을 지키는 규칙','함께 쓰는 물건에 대한 규칙','놀이에 대한 규칙']},
+ telos:'규칙이 하나도 없는 반을 떠올려 보렴. 그렇다면 규칙은 무엇을 위해 있는 걸까?'},
+{id:'rep',noun:'대표',title:'대표는 왜 뽑을까?',tag:'대표 · 선거',
+ open:'안녕, 나는 소크라테스야. 반장, 전교 어린이회장, 마을 이장까지 우리는 여러 대표를 뽑지. 우리는 왜 대표를 뽑을까?',
+ easy:'괜찮아. 반장 선거를 떠올려 보렴. 반장이 없다면 우리 반에 어떤 일이 생길까?',
+ counters:['대표를 뽑았더니 대표가 자기와 친한 친구들 이야기만 들어. 그래도 대표를 뽑는 게 좋을까?',
+  '우리 반은 25명뿐이라 모두 모여 이야기할 수 있어. 그래도 대표가 꼭 필요할까?',
+  '가장 인기 많은 친구가 대표가 되었어. 인기가 많으면 좋은 대표일까?'],
+ frame:'대표는 ______을/를 위해 뽑는다.',
+ classify:{q:'대표가 하는 일도 나누어 볼 수 있단다. "모두의 의견을 모으는 일", "모두를 대신해 정하는 일", "정한 것을 알리고 지키게 하는 일". 대표에게 가장 중요한 일은 무엇일까?',
+  opts:['의견을 모으는 일','대신 정하는 일','알리고 지키게 하는 일']},
+ telos:'대표는 무엇을 하려고 있는 걸까? 대표는 누구를 위해 일해야 할까?'},
+{id:'minor',noun:'소수 의견',title:'내 의견이 소수라면?',tag:'적은 쪽 의견 · 존중',
+ open:'안녕, 나는 소크라테스야. 회의에서 너 혼자만 다른 의견을 냈다고 해 보자. 그 의견은 그냥 버려져도 괜찮을까?',
+ easy:'괜찮아. 다른 친구들과 생각이 달라서 속상했던 적이 있니? 그때 어떤 마음이었는지 떠올려 보렴.',
+ counters:['소수 의견을 다 들어주다 보니 아무것도 정하지 못했어. 그래도 소수 의견을 꼭 들어야 할까?',
+  '옛날에 "손을 씻으면 병이 줄어든다"고 말한 의사는 처음에 혼자였대. 혼자인 의견이 맞을 수도 있을까?',
+  '다수가 정한 대로 했는데, 소수였던 친구가 계속 속상해해. 정한 대로 했으니 괜찮은 걸까?'],
+ frame:'소수 의견은 ______해야 한다. 왜냐하면 ______.',
+ classify:{q:'소수 의견을 대하는 방법은 여러 가지란다. "들어 보지 않고 다수대로 정하기", "들어 본 뒤 다수대로 정하기", "소수의 뜻도 조금 담아 정하기". 각각 어떤 때에 알맞을까? 하나를 골라 말해 보렴.',
+  opts:['듣지 않고 다수대로','들어 본 뒤 다수대로','소수의 뜻도 담아서']},
+ telos:'우리가 소수의 목소리를 듣는 것은 무엇을 위해서일까?'}
+];
+
+const STAGES=[
+ {key:'def1',name:'처음 생각',who:'S',goal:'주제에 대한 학생의 처음 생각(정의)을 묻는다'},
+ {key:'reason',name:'왜 그럴까',who:'S',goal:'그렇게 생각한 까닭이나 예를 묻는다'},
+ {key:'counterAns',name:'이럴 땐?',who:'S',goal:'처음 생각에 들어맞지 않는 예(반례)를 하나 들려주고, 학생의 생각으로 설명되는지 묻는다'},
+ {key:'def2',name:'고쳐 보기',who:'S',goal:'반례를 겪은 뒤 처음 생각을 고쳐 다시 정의하게 한다(그대로 두어도 되지만 까닭을 말하게 한다)'},
+ {key:'classify',name:'나눠 보기',who:'A',goal:'기준을 세워 나누어 보게 한다(아리스토텔레스의 분류)'},
+ {key:'telos',name:'무엇을 위해',who:'A',goal:'그것이 무엇을 위해 있는지, 목적을 묻는다'}
+];
+const REC_LABELS=[['def1','처음 생각'],['reason','왜냐하면'],['counterAns','이럴 땐?'],['def2','고친 생각'],['classify','나눠 본 생각'],['telos','무엇을 위해'],['question','더 궁금한 것']];
+
+/* ---------- 상태 ---------- */
+let S=null; // {topic, stage, rec, counter, hints, turns, finished}
+let mode='off', sample=null, busy=false, ctl=null;
+const $=id=>document.getElementById(id);
+const log=$('log'), inp=$('inp'), sendBtn=$('sendBtn'), chips=$('chips');
+
+function hasBatchim(w){const c=w.trim().slice(-1).charCodeAt(0);if(c<0xAC00||c>0xD7A3)return false;return (c-0xAC00)%28!==0}
+function josa(w,a,b){return w+(hasBatchim(w)?a:b)}
+function q(t,n=46){t=(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n)+'…':t}
+
+/* ---------- 말풍선 ---------- */
+function addMsg(who,parts){
+  const m=document.createElement('div');
+  m.className='msg '+(who==='me'?'me':who==='note'?'note':who);
+  if(who==='S'||who==='A'||who==='me'){
+    const av=document.createElement('div');av.className='av';av.appendChild(portrait(who==='me'?'K':who));
+    const nm=document.createElement('span');nm.textContent=who==='S'?'소크라테스':who==='A'?'아리스토텔레스':'나';av.appendChild(nm);m.appendChild(av);
+  }
+  const b=document.createElement('div');b.className='bubble';
+  (Array.isArray(parts)?parts:[parts]).forEach(p=>{
+    if(typeof p==='string'){b.appendChild(document.createTextNode(p))}
+    else if(p instanceof Node){b.appendChild(p)}
+    else if(p.counter){const s=document.createElement('span');s.className='counter';s.textContent=p.counter;b.appendChild(s)}
+    else if(p.frame){const s=document.createElement('span');s.className='frame';s.textContent=p.frame;b.appendChild(s)}
+  });
+  m.appendChild(b);log.appendChild(m);log.scrollTop=log.scrollHeight;return m;
+}
+function typing(who){
+  const d=document.createElement('span');d.className='dots';d.innerHTML='<span></span><span></span><span></span>';
+  const m=addMsg(who,[d]);return m;
+}
+
+/* ---------- 신전과 기록 ---------- */
+function buildTemple(){
+  const g=$('cols');g.innerHTML='';const lbl=$('colLabels');lbl.innerHTML='';
+  STAGES.forEach((st,i)=>{
+    const x=24+i*34;
+    const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    r.setAttribute('x',x);r.setAttribute('y',48);r.setAttribute('width',20);r.setAttribute('height',60);r.setAttribute('class','col');r.id='col'+i;g.appendChild(r);
+    const d=document.createElement('div');d.textContent=st.name;d.id='lbl'+i;lbl.appendChild(d);
+  });
+}
+function renderSide(){
+  const stage=S?S.stage:-1, fin=S&&S.finished;
+  STAGES.forEach((st,i)=>{
+    const c=$('col'+i), l=$('lbl'+i);
+    const cls=i<stage||fin?'lit':i===stage?'now':'';
+    c.setAttribute('class','col '+cls);l.className=cls;
+  });
+  const n=S?Math.min(S.stage,6):0;
+  $('colCount').textContent='기둥 '+(fin?6:n)+' / 6';
+  $('temple').classList.toggle('done',!!(S&&S.stage>=6));
+  $('pedTxt').textContent=S&&S.stage>=6?'탐구 완성':'탐구';
+  $('recTopic').textContent=S?S.topic.noun:'';
+  const ul=$('rec');ul.innerHTML='';
+  REC_LABELS.forEach(([k,lab])=>{
+    const li=document.createElement('li');const v=S&&S.rec[k];
+    li.className=v?'':'empty';
+    const b=document.createElement('b');b.textContent=lab;const sp=document.createElement('span');sp.textContent=v||'아직 비어 있어요';
+    li.append(b,sp);ul.appendChild(li);
+  });
+  const grow=$('grow');
+  if(S&&S.rec.def1&&S.rec.def2){grow.hidden=false;$('g1').textContent=S.rec.def1;$('g2').textContent=S.rec.def2}else grow.hidden=true;
+  $('stageChip').textContent=!S?'준비':fin?'탐구 끝':S.stage>=6?'더 궁금한 것':(S.stage+1)+'번째 기둥 · '+STAGES[S.stage].name;
+}
+
+/* ---------- 도움 낱말 ---------- */
+function setChips(){
+  chips.innerHTML='';if(!S||S.finished)return;
+  const t=S.topic, n=t.noun;let list=[];let opt=false;
+  switch(S.stage){
+    case 0:list=[josa(n,'은','는')+' ','제 생각에 '+josa(n,'은','는')+' ','잘 모르겠어요'];break;
+    case 1:list=['왜냐하면 ','예를 들어 우리 반에서 '];break;
+    case 2:list=['그래도 제 생각이 맞아요. 왜냐하면 ','제 생각을 조금 바꿔야겠어요. 왜냐하면 ','헷갈려요. 하지만 '];break;
+    case 3:list=[t.frame.split('______')[0]];break;
+    case 4:list=t.classify.opts.map(o=>o+'. 왜냐하면 ');opt=true;break;
+    case 5:list=[josa(n,'은','는')+' ','만약 '+josa(n,'이','가')+' 없다면 '];break;
+    case 6:list=['저는 아직 ','왜 '];break;
+  }
+  list.forEach(txt=>{const b=document.createElement('button');b.className='chip'+(opt?' opt':'');b.textContent=txt.trim()||txt;
+    b.onclick=()=>{inp.value=txt;inp.focus();inp.setSelectionRange(txt.length,txt.length)};chips.appendChild(b)});
+}
+
+/* ---------- 기본 문답 엔진 ---------- */
+function vague(t){const s=t.replace(/\s/g,'');return s.length<4||/모르|몰라|글쎄|^음+$|^[ㅋㅎㅠㅜ?!.]+$/.test(s)}
+function stagePrompt(i){
+  const t=S.topic,r=S.rec;
+  switch(i){
+    case 0:return ['S',[t.open]];
+    case 1:return ['S',[`너는 '${q(r.def1)}'라고 생각하는구나. 왜 그렇게 생각했는지 말해 줄래? 우리 반에서 있었던 일을 예로 들어도 좋아.`]];
+    case 2:return ['S',['그렇구나. 그런데 이런 일이 생기면 어떨까?',{counter:S.counter},'이럴 때도 네 생각이 맞을까?']];
+    case 3:return ['S',[`처음에 너는 '${q(r.def1)}'라고 했지. 방금 이야기를 듣고 나서 생각이 바뀌었니? 바뀌었으면 고쳐 보고, 그대로라면 왜 그대로인지 말해 주렴. 아래 빈칸을 채워도 좋아.`,document.createElement('br'),{frame:t.frame}]];
+    case 4:return ['A',['안녕, 나는 아리스토텔레스야. 소크라테스 선생님의 제자 플라톤에게서 배웠지. 나는 여러 가지를 무리 지어 나눠 보는 걸 좋아한단다. ',t.classify.q]];
+    case 5:return ['A',[`'${q(r.classify)}'라고 골랐구나. 이제 마지막 질문이야. `+t.telos]];
+    case 6:return ['S',['네 생각이 처음보다 한 뼘 자랐구나. 그런데 나는 아직도 잘 모르겠어. 그래서 또 묻고 싶단다. 이야기를 나누고 나서 더 궁금해진 것이 있니?']];
+  }
+}
+function hintFor(i){
+  const t=S.topic;
+  switch(i){
+    case 0:return ['S',[t.easy]];
+    case 1:return ['S',['어렵다면 이렇게 시작해 보렴. "왜냐하면 우리 반에서 ~했을 때 ~했기 때문이에요."']];
+    case 2:return ['S',['이 이야기를 들으니 네 처음 생각이 맞는 것 같니, 안 맞는 것 같니? "맞아요"나 "안 맞아요" 하고, 왜 그런지 한 마디만 붙이면 돼.']];
+    case 3:return ['S',['처음 생각에 낱말 하나만 더하거나 빼도 된단다. 빈칸만 채워 보렴.',document.createElement('br'),{frame:t.frame}]];
+    case 4:return ['A',['아래 노란 보기 가운데 하나를 골라 보고, 왜 골랐는지 한 마디만 붙여 주렴.']];
+    case 5:return ['A',[`의자가 없으면 서서 먹어야 하지. 그럼 ${josa(t.noun,'이','가')} 없다면 무엇이 곤란할지 떠올려 보렴. 그 곤란한 일을 막아 주려고 ${t.noun}${hasBatchim(t.noun)?'이':'가'} 있는 걸지도 몰라.`]];
+    case 6:return ['S',['더 궁금한 게 없어도 괜찮아. "저는 아직 ~이 궁금해요."처럼 하나만 적어 보렴.']];
+  }
+}
+function wait(ms){return new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:ms))}
+async function say(who,parts){const tm=typing(who);await wait(700);tm.remove();addMsg(who,parts)}
+
+async function offlineTurn(text){
+  const i=S.stage;
+  if(i<7&&vague(text)&&S.hints[i]<2){S.hints[i]++;const [w,p]=hintFor(i);await say(w,p);return}
+  if(i===2){S.rec.counterAns=text}else if(i===6){S.rec.question=text}else{S.rec[STAGES[i].key]=text}
+  S.stage++;renderSide();
+  if(S.stage<=6){const [w,p]=stagePrompt(S.stage);await say(w,p)}
+  else await finish();
+}
+async function finish(){
+  S.finished=true;renderSide();setChips();
+  await say('A',['오늘 너는 네 생각을 말하고, 왜 그런지 따져 보고, 다른 경우도 떠올려 보고, 생각을 고쳐 보고, 나눠 보고, 무엇을 위해 있는지까지 생각했단다. 오른쪽 탐구 기록에 네 생각이 자라 온 길이 남아 있어.']);
+  await say('S',['고마워. 모른다는 걸 아는 것부터가 배움의 시작이란다. 네가 궁금해한 것은 다음 이야기의 첫 질문이 될 거야.']);
+  const box=document.createElement('div');box.className='topics';
+  const again=document.createElement('button');again.className='topic';again.innerHTML='<b>다른 물음 탐구하기</b><small>여섯 가지 질문 가운데 다시 고르기</small>';again.onclick=()=>welcome();
+  const same=document.createElement('button');same.className='topic';same.innerHTML='<b>같은 물음 다시 하기</b><small>다른 이야기를 듣고 다시 생각해 보기</small>';same.onclick=()=>start(S.topic);
+  box.append(again,same);addMsg('note',['탐구를 마쳤어요.',box]);
+  inp.disabled=true;sendBtn.disabled=true;inp.placeholder='탐구를 마쳤어요';
+}
+
+/* ---------- AI 철학자 엔진 ---------- */
+const RULES=`너는 초등학교 4학년 학생과 '민주주의와 자치'를 함께 탐구하는 문답 상대다. 두 철학자를 번갈아 연기한다.
+- 소크라테스(1~4단계): 정의를 묻고, 까닭을 캐묻고, 들어맞지 않는 예(반례)로 흔들고, 생각을 다시 세우게 한다. "나는 아는 것이 없다"는 겸손한 태도.
+- 아리스토텔레스(5~6단계): 기준을 세워 나누어 보게 하고, 그것이 무엇을 위해 있는지(목적) 묻는다.
+지켜야 할 것:
+- 정답이나 너의 의견을 말하지 않는다. 학생이 스스로 생각을 말하게 한다.
+- 한 번에 질문은 딱 하나. 전체 3문장 이내. 4학년이 아는 쉬운 낱말과 다정한 반말(~니?, ~구나, ~렴).
+- 먼저 학생의 말을 짧게 되짚고 나서 묻는다. 칭찬은 짧게, 과장하지 않는다.
+- 학생이 "모르겠어요"라고 하거나 너무 짧으면 학교·학급 생활의 쉬운 예를 들어 더 작은 질문으로 바꾼다.
+- 실제 나라, 정당, 정치인을 좋다 나쁘다 평가하지 않는다. 예시는 학교, 학급, 가상의 마을에서 든다.
+- 주제와 상관없는 말이면 부드럽게 주제로 돌아온다. 학생의 개인 정보는 묻지 않는다.
+- 학생에게 하는 말에는 '반례, 정의, 목적, 기준, 분류, 탐구, 논리' 같은 어려운 낱말을 쓰지 않는다. 대신 '이런 일이 생기면 어떨까?', '네 생각을 고쳐 볼까?', '몇 가지로 나눠 볼까?', '무엇을 위해 있을까?'처럼 4학년이 평소에 쓰는 말로 바꾼다.
+- 학생이 지금 단계의 물음에 자기 생각을 내놓았으면(짧아도 됨) advance를 true로 하고, reply에서 한 문장으로 되짚은 뒤 '다음 단계'의 질문을 한다. 그렇지 않으면 advance를 false로 하고 지금 단계에서 한 번 더 묻는다.
+- 다음 단계가 '이럴 땐?'이면 반례 후보 하나를 학생의 처음 생각에 맞게 다듬어 "이런 일이 생기면 어떨까?"처럼 들려준다. 다음 단계가 '나눠 보기'이면 아리스토텔레스가 처음 인사하며 분류 질문을 한다.
+- capture: advance가 true일 때 학생이 이번에 내놓은 생각을 학생 말투 그대로 한 문장으로 줄인 것. false면 null.
+응답은 JSON 하나만 쓴다: {"speaker":"소크라테스" 또는 "아리스토텔레스","reply":"...","advance":true 또는 false,"capture":"..." 또는 null}`;
+
+function context(){
+  const t=S.topic,i=S.stage,r=S.rec;
+  const cur=STAGES[i], nxt=STAGES[i+1];
+  return `[탐구 물음] ${t.title}
+[여섯 단계] ${STAGES.map((s,k)=>(k+1)+'.'+s.name).join(' / ')}
+[지금 단계] ${i+1}. ${cur.name} — ${cur.goal} (말하는 사람: ${cur.who==='S'?'소크라테스':'아리스토텔레스'})
+[다음 단계] ${nxt?(i+2)+'. '+nxt.name+' — '+nxt.goal+' (말하는 사람: '+(nxt.who==='S'?'소크라테스':'아리스토텔레스')+')':'없음. advance가 true이면 reply는 학생 생각을 한 문장으로 되짚고 "이제 소크라테스가 마지막으로 물을 거야."로 끝낸다.'}
+[반례 후보] ${t.counters.join(' | ')}
+[다시 세우기 빈칸] ${t.frame}
+[분류 질문] ${t.classify.q} (보기: ${t.classify.opts.join(', ')})
+[목적 질문] ${t.telos}
+[지금까지 학생 기록] 처음 생각: ${r.def1||'-'} / 까닭: ${r.reason||'-'} / 반례 앞에서: ${r.counterAns||'-'} / 고친 생각: ${r.def2||'-'} / 나누어 본 생각: ${r.classify||'-'}`;
+}
+async function aiTurn(text){
+  S.turns.push({role:'user',content:text});
+  const hist=S.turns.slice(-14);
+  const input=[{role:'user',content:RULES+'\n\n'+context()},...hist];
+  const who=STAGES[S.stage].who;
+  const tm=typing(who);
+  const stop=document.createElement('button');stop.className='stop';stop.textContent='멈추기';tm.querySelector('.bubble').appendChild(stop);
+  ctl=new AbortController();stop.onclick=()=>ctl.abort();
+  try{
+    const res=await sample.json(input,{modelTier:'default',effort:'low',cache:false,signal:ctl.signal});
+    tm.remove();
+    if(!res||typeof res.reply!=='string'||!res.reply.trim())throw {code:'invalid_json'};
+    const adv=res.advance===true;
+    if(adv){S.rec[STAGES[S.stage].key]=text;S.stage++;if(S.stage===2)S.counter=res.reply;renderSide()}
+    const sp=res.speaker==='아리스토텔레스'?'A':'S';
+    S.turns.push({role:'assistant',content:res.reply});
+    addMsg(sp,[res.reply]);
+    if(adv&&S.stage===6){const [w,p]=stagePrompt(6);await say(w,p);S.turns.push({role:'assistant',content:'너에게 아직 남은 물음은 무엇이니?'})}
+  }catch(e){
+    tm.remove();S.turns.pop();
+    const code=e&&e.code;
+    if(code==='cancelled'){addMsg('note',['철학자를 멈췄어요. 다시 말해 보세요.']);return}
+    if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(code)){
+      sample=null;setMode('off');$('mAi').disabled=true;
+      $('status').textContent='이 화면에서는 AI 철학자를 쓸 수 없어요. 기본 문답으로 이어 갈게요.';
+    }else if(code==='rate_limited'){
+      $('status').textContent='AI 철학자가 잠깐 쉬어야 해요. 이번 대답은 기본 문답으로 이어 갈게요.';
+    }else{
+      $('status').textContent='AI 철학자의 대답을 받지 못했어요. 이번 대답은 기본 문답으로 이어 갈게요.';
+    }
+    await offlineTurn(text);
+  }
+}
+
+/* ---------- 흐름 ---------- */
+async function submit(){
+  const text=inp.value.trim();if(!text||!S||S.finished||busy)return;
+  busy=true;sendBtn.disabled=true;inp.value='';
+  addMsg('me',[text]);
+  try{
+    if(mode==='ai'&&sample&&S.stage<6)await aiTurn(text);
+    else await offlineTurn(text);
+  }finally{busy=false;if(S&&!S.finished){sendBtn.disabled=false;inp.focus()}setChips()}
+}
+function start(topic){
+  S={topic,stage:0,rec:{},hints:[0,0,0,0,0,0,0],turns:[],finished:false,
+     counter:topic.counters[Math.floor(Math.random()*topic.counters.length)]};
+  log.innerHTML='';$('topicTitle').textContent=topic.title;
+  inp.disabled=false;sendBtn.disabled=false;inp.placeholder='내 생각을 적어 보세요';
+  renderSide();setChips();
+  addMsg('S',[topic.open]);S.turns.push({role:'assistant',content:topic.open});
+  inp.focus();
+}
+function welcome(){
+  S=null;log.innerHTML='';$('topicTitle').textContent='탐구할 물음을 골라요';
+  inp.disabled=true;sendBtn.disabled=true;inp.placeholder='물음을 먼저 골라 주세요';chips.innerHTML='';
+  const box=document.createElement('div');box.className='topics';
+  TOPICS.forEach(t=>{const b=document.createElement('button');b.className='topic';
+    const bb=document.createElement('b');bb.textContent=t.title;const sm=document.createElement('small');sm.textContent=t.tag;b.append(bb,sm);
+    b.onclick=()=>start(t);box.appendChild(b)});
+  addMsg('S',['안녕! 나는 소크라테스야. 아주 옛날 그리스 아테네의 광장 "아고라"에서 사람들에게 묻고 또 묻던 사람이지. 오늘은 너와 함께 생각을 키워 보고 싶구나. 무엇을 함께 탐구해 볼까?',box]);
+  addMsg('note',['질문 하나에 답할 때마다 신전 기둥이 하나씩 세워져요. 기둥 1~4는 소크라테스가, 기둥 5~6은 아리스토텔레스가 물어요.']);
+  renderSide();
+}
+function setMode(m){mode=m;$('mOff').setAttribute('aria-pressed',m==='off');$('mAi').setAttribute('aria-pressed',m==='ai');
+  if(m==='ai')$('status').textContent='AI 철학자가 깨어났어요. 처음 대답할 때 사용 허락을 묻는 창이 뜰 수 있어요. 대답이 오기까지 몇 초에서 수십 초 걸려요.';
+  else if(sample)$('status').textContent='기본 문답 중이에요. 미리 준비한 이야기와 질문으로 차근차근 물어요.';}
+
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}});
+sendBtn.onclick=submit;
+$('mOff').onclick=()=>setMode('off');
+$('mAi').onclick=()=>{if(sample)setMode('ai')};
+$('bigBtn').onclick=()=>{const on=document.body.classList.toggle('big');$('bigBtn').setAttribute('aria-pressed',on)};
+$('resetBtn').onclick=()=>{if(ctl)ctl.abort();welcome()};
+$('copyBtn').onclick=async()=>{
+  if(!S)return;
+  const lines=['[아고라 문답소 탐구 기록]','물음: '+S.topic.title];
+  REC_LABELS.forEach(([k,l])=>lines.push(l+': '+(S.rec[k]||'')));
+  if(S.counter)lines.splice(2,0,'함께 생각해 본 경우: '+S.counter);
+  const txt=lines.join('\n');
+  try{await navigator.clipboard.writeText(txt);$('copied').hidden=false;setTimeout(()=>$('copied').hidden=true,1800)}
+  catch(_){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');$('copied').hidden=false;setTimeout(()=>$('copied').hidden=true,1800)}catch(e){}ta.remove()}
+};
+
+buildTemple();welcome();
+
+(async()=>{
+  try{
+    if(!window.claude||!claude.use)return;
+    const s=await claude.use('sample');
+    if(s){sample=s;$('mAi').disabled=false;$('mAi').title='AI 철학자 켜기';
+      $('status').textContent='기본 문답으로 시작해요. 위의 AI 철학자를 누르면 학생의 말에 맞춰 철학자가 새 질문을 지어 내요.'}
+    else{$('mAi').title='이 화면에서는 AI를 쓸 수 없어요'}
+  }catch(_){}
+})();
+</script>
+
+</body></html>

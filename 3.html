@@ -1,0 +1,742 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found]){display:none!important}</style></head><body>
+<title>정하는 자리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --ground:#EAEFED; --surface:#FFFFFF; --surface-2:#F3F6F5;
+  --ink:#0F1D1A; --ink-2:#3D4F4A; --ink-3:#6E807B;
+  --line:#D2DBD8; --line-2:#B9C6C2;
+  --accent:#0B6E5F; --accent-soft:#D6EAE5; --accent-ink:#FFFFFF;
+  --counter:#A8412A; --counter-soft:#F6DED6;
+  --mid:#8A7B3F; --mid-soft:#F0EAD3;
+  --focus:#0B6E5F;
+  --shadow:0 1px 2px rgba(15,29,26,.06), 0 8px 24px rgba(15,29,26,.07);
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0C1513; --surface:#141F1D; --surface-2:#1B2725;
+    --ink:#E8EFEC; --ink-2:#AFC0BB; --ink-3:#7E908B;
+    --line:#27352F; --line-2:#374A44;
+    --accent:#4FC0A7; --accent-soft:#123A33; --accent-ink:#06231D;
+    --counter:#E4855F; --counter-soft:#3A2018;
+    --mid:#D6C071; --mid-soft:#332C15;
+    --focus:#4FC0A7;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0C1513; --surface:#141F1D; --surface-2:#1B2725;
+  --ink:#E8EFEC; --ink-2:#AFC0BB; --ink-3:#7E908B;
+  --line:#27352F; --line-2:#374A44;
+  --accent:#4FC0A7; --accent-soft:#123A33; --accent-ink:#06231D;
+  --counter:#E4855F; --counter-soft:#3A2018;
+  --mid:#D6C071; --mid-soft:#332C15;
+  --focus:#4FC0A7;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{font-family:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- shell ---------- */
+.app{min-height:100vh;display:flex;flex-direction:column}
+.bar{
+  display:flex;align-items:center;gap:14px;padding:9px 16px;
+  background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap;
+  position:sticky;top:0;z-index:30;
+}
+.brand{display:flex;align-items:baseline;gap:9px;margin-right:2px}
+.brand b{font-family:"Gothic A1",sans-serif;font-weight:900;font-size:16px;letter-spacing:-.01em}
+.brand span{font-size:11px;color:var(--ink-3);letter-spacing:.09em}
+.demo{
+  font-size:11px;font-weight:600;letter-spacing:.05em;padding:3px 8px;border-radius:999px;
+  background:var(--mid-soft);color:var(--mid);border:1px solid color-mix(in srgb,var(--mid) 35%,transparent);
+}
+.bar-sp{flex:1}
+.btn{
+  border:1px solid var(--line-2);background:var(--surface);border-radius:8px;
+  padding:7px 13px;font-size:13px;font-weight:600;transition:background .12s,border-color .12s;
+}
+.btn:hover{background:var(--surface-2);border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
+.btn.ghost:hover{background:var(--surface-2)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sm{padding:4px 9px;font-size:12px}
+
+/* ---------- progress rail ---------- */
+.rail{display:flex;gap:3px;padding:0 16px 10px;background:var(--surface);border-bottom:1px solid var(--line);overflow-x:auto}
+.rail button{
+  border:0;background:transparent;padding:6px 2px 0;min-width:0;flex:1 1 0;text-align:left;
+}
+.rail .tick{height:4px;border-radius:2px;background:var(--line);transition:background .15s}
+.rail button[data-on="past"] .tick{background:var(--accent-soft)}
+.rail button[data-on="now"] .tick{background:var(--accent)}
+.rail small{display:block;font-size:10px;color:var(--ink-3);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail button[data-on="now"] small{color:var(--accent);font-weight:700}
+
+/* ---------- stage ---------- */
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 22px;gap:22px;text-align:center}
+.eyebrow{
+  font-size:12px;letter-spacing:.16em;font-weight:700;color:var(--ink-3);
+  display:flex;gap:10px;align-items:center;justify-content:center;
+}
+.eyebrow em{font-style:normal;color:var(--accent)}
+.stmt{
+  font-family:"Gothic A1",sans-serif;font-weight:900;line-height:1.24;letter-spacing:-.02em;
+  font-size:clamp(1.9rem,6.4vw,4.6rem);max-width:20ch;margin:0 auto;
+}
+.stmt.sm{font-size:clamp(1.5rem,4vw,2.6rem);max-width:26ch}
+.lede{font-size:clamp(1rem,1.6vw,1.2rem);color:var(--ink-2);max-width:56ch;margin:0 auto}
+.rules{display:grid;gap:12px;max-width:760px;width:100%;text-align:left}
+.rule{
+  display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:start;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;
+}
+.rule b{font-family:"Gothic A1",sans-serif;font-size:19px;color:var(--accent)}
+.rule p{margin:0;font-size:clamp(1rem,1.5vw,1.15rem);font-weight:600}
+.rule p em{display:block;font-style:normal;font-weight:400;font-size:.86em;color:var(--ink-2);margin-top:3px}
+.scaleline{display:flex;align-items:center;gap:10px;max-width:900px;width:100%;margin:0 auto}
+.scaleline span{font-size:12px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.scaleline i{flex:1;height:3px;background:linear-gradient(90deg,var(--accent),var(--line-2) 50%,var(--counter));border-radius:2px}
+
+/* ---------- panel ---------- */
+.panel{background:var(--surface);border-top:1px solid var(--line);box-shadow:var(--shadow)}
+.panel-hd{display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap}
+.panel-hd h3{font-size:13px;letter-spacing:.06em;color:var(--ink-3);font-weight:700}
+.panel-bd{padding:0 16px 16px;display:grid;gap:14px}
+.panel[hidden]{display:none}
+
+/* timer */
+.timer{display:flex;align-items:center;gap:9px}
+.clock{
+  font-family:"Gothic A1",sans-serif;font-weight:900;font-size:26px;font-variant-numeric:tabular-nums;
+  min-width:88px;text-align:center;padding:1px 9px;border-radius:8px;background:var(--surface-2);
+  border:1px solid var(--line);letter-spacing:.01em;
+}
+.clock[data-run="1"]{border-color:var(--accent);color:var(--accent)}
+.clock[data-over="1"]{border-color:var(--counter);color:var(--counter);background:var(--counter-soft)}
+
+/* bins */
+.bins{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.bin{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:10px 8px;display:grid;gap:7px;justify-items:center}
+.bin .lab{font-size:11px;font-weight:700;color:var(--ink-2);text-align:center;line-height:1.3;min-height:2.6em}
+.bin .num{font-family:"Gothic A1",sans-serif;font-weight:900;font-size:30px;font-variant-numeric:tabular-nums}
+.bin .pm{display:flex;gap:5px}
+.bin .pm button{width:32px;height:30px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);font-weight:700;font-size:15px}
+.bin .pm button:hover{border-color:var(--accent);background:var(--accent-soft)}
+.bin[data-end="l"]{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.bin[data-end="r"]{border-color:color-mix(in srgb,var(--counter) 45%,var(--line))}
+.tally{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;
+  font-size:12px;font-weight:700;background:var(--surface-2);border:1px solid var(--line);
+}
+.chip[data-k="wide"]{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.chip[data-k="mid"]{background:var(--mid-soft);color:var(--mid);border-color:transparent}
+.chip[data-k="narrow"]{background:var(--counter-soft);color:var(--counter);border-color:transparent}
+
+/* corners board */
+.board{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:960px;width:100%;margin:0 auto;position:relative;
+}
+.corner{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:12px;min-height:130px;display:flex;flex-direction:column;gap:9px;text-align:left;
+}
+.corner.pick{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.corner h4{margin:0;font-family:"Gothic A1",sans-serif;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.corner h4 u{text-decoration:none;font-size:12px;color:var(--ink-3);font-family:"IBM Plex Sans KR",sans-serif;font-weight:600}
+.pips{display:flex;flex-wrap:wrap;gap:5px}
+.pip{
+  width:34px;height:34px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface-2);
+  font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;display:grid;place-items:center;padding:0;
+}
+.pip:hover{border-color:var(--accent);background:var(--accent-soft)}
+.pip[data-said="1"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pip[data-said="2"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 3px var(--accent-soft)}
+.pip[data-sel="1"]{border-color:var(--counter);box-shadow:0 0 0 3px var(--counter-soft)}
+.pool{display:flex;flex-wrap:wrap;gap:5px;padding:10px;background:var(--surface-2);border:1px dashed var(--line-2);border-radius:var(--r)}
+#weblines{position:absolute;inset:0;pointer-events:none;overflow:visible}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+.stat{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.stat b{display:block;font-family:"Gothic A1",sans-serif;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat b.txt{font-family:"IBM Plex Sans KR",sans-serif;font-size:14px;font-weight:600;line-height:1.4}
+.stats{align-items:start}
+.stat span{font-size:11px;color:var(--ink-3);font-weight:600;letter-spacing:.04em}
+.stat[data-flag="1"] b{color:var(--counter)}
+
+/* map */
+.map{display:grid;gap:12px;max-width:900px;width:100%;margin:0 auto;text-align:left}
+.maprow{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;gap:9px}
+.maprow h5{margin:0;font-size:14px;font-family:"Gothic A1",sans-serif;font-weight:700}
+.mapbars{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-items:end;height:78px}
+.mapcell{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;height:100%}
+.mapcell .b1,.mapcell .b2{border-radius:3px 3px 0 0;min-height:2px}
+.mapcell .b1{background:var(--accent)}
+.mapcell .b2{background:var(--counter)}
+.mapcell u{text-decoration:none;font-size:10px;color:var(--ink-3);text-align:center;white-space:nowrap}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2);align-items:center}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+
+/* misc */
+.moves{display:grid;gap:6px}
+.move{display:flex;align-items:center;gap:9px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}
+.move b{font-variant-numeric:tabular-nums;font-family:"Gothic A1",sans-serif;font-size:16px}
+.move input{flex:1;border:0;background:transparent;color:inherit;font:inherit;padding:2px 4px;border-bottom:1px solid var(--line-2);min-width:80px}
+.move input:focus{outline:0;border-color:var(--accent)}
+.note{font-size:12.5px;color:var(--ink-3);max-width:70ch}
+.field{display:flex;align-items:center;gap:7px;font-size:13px}
+.field input{border:1px solid var(--line-2);background:var(--surface);color:inherit;font:inherit;border-radius:7px;padding:5px 9px;width:100px}
+.field input.wide{width:170px}
+textarea.out{
+  width:100%;min-height:210px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);
+  color:inherit;font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:12px;padding:12px;resize:vertical;
+}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;text-align:left;max-width:960px;width:100%;margin:0 auto}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.card h4{margin:0 0 6px;font-size:13px;font-family:"Gothic A1",sans-serif;color:var(--accent);letter-spacing:.02em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--ink-2)}
+.card li{margin:3px 0}
+.hint{display:flex;gap:8px;align-items:flex-start;background:var(--accent-soft);border-radius:var(--r);padding:11px 14px;max-width:760px;text-align:left;font-size:13.5px;color:var(--ink)}
+.hint b{color:var(--accent)}
+@media (max-width:640px){
+  .bins{grid-template-columns:repeat(3,1fr)}
+  .board{grid-template-columns:1fr}
+  .stage{padding:22px 14px}
+}
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="brand"><b>정하는 자리</b><span id="cls">4학년</span></div>
+    <span class="demo" id="demoBadge">예시 데이터</span>
+    <div class="bar-sp"></div>
+    <div class="timer">
+      <button class="btn sm" id="tToggle">시작</button>
+      <div class="clock" id="clock">00:00</div>
+      <button class="btn ghost sm" id="tReset">되돌리기</button>
+    </div>
+    <button class="btn ghost sm" id="prev">← 앞</button>
+    <button class="btn primary sm" id="next">다음 →</button>
+  </header>
+  <nav class="rail" id="rail"></nav>
+  <main class="stage" id="stage"></main>
+  <section class="panel" id="panel">
+    <div class="panel-hd"><h3 id="panelTitle">교사 기록</h3><div class="bar-sp"></div><button class="btn ghost sm" id="panelToggle">접기</button></div>
+    <div class="panel-bd" id="panelBody"></div>
+  </section>
+</div>
+
+<script>
+"use strict";
+const BINS=["전적으로\n그렇다","조금\n그렇다","반반","조금\n아니다","전혀\n아니다"];
+const CORNERS=[["A","매우 그렇다"],["B","그렇다"],["C","아니다"],["D","전혀 아니다"]];
+const S={
+  practice:"초콜릿 우유가 흰 우유보다 맛있다",
+  main:[
+    {n:1,t:"빨리 정할수록 좋은 결정이다",c:"기능",q:"빠르게 정하는 것과 모두가 받아들이는 것 중 무엇이 더 중요한가"},
+    {n:2,t:"많은 사람이 좋아하는 쪽으로 정하면 공평하다",c:"기능",q:"다수결은 언제나 공평한가"},
+    {n:3,t:"같은 일을 두고 생각이 다른 것은 누군가 틀렸기 때문이다",c:"관점",q:"생각이 다른 것은 누군가 틀렸기 때문인가"},
+    {n:4,t:"우리 동네를 바꾸는 일은 어른이 할 일이다",c:"책임",q:"우리 동네를 바꾸는 일은 누구의 몫인가"},
+    {n:5,t:"정하는 데 참여하지 않았으면 따르지 않아도 된다",c:"책임",q:"참여하지 않았으면 따르지 않아도 되는가"}
+  ],
+  ask:{
+    1:["빨리 정한 건데 나중에 다시 정한 적 있어요?"],
+    2:["우리 반에서 한 명만 반대한 적 있어요? 그때 어떻게 했어요?"],
+    3:["둘 다 맞을 수 있는 일은 뭐가 있을까요?"],
+    4:["그럼 어린이가 말하면 누가 들어야 해요?"],
+    5:["그날 아팠던 사람은 어떻게 해요?"]
+  }
+};
+const SITU=[
+ ["점심시간 축구","골대는 두 개, 축구하고 싶은 학년은 4·5·6학년 셋. 이 상황에서도 여러분 모퉁이 말이 맞나요?"],
+ ["학예회 종목","스무 명 중 열두 명이 춤, 여덟 명이 연극. 여덟 명은 어떻게 하나요?"],
+ ["자리 바꾸기","뽑기로 할까, 앉고 싶은 데 앉을까. 어느 쪽이 더 공평한가요?"],
+ ["눈 온 날 운동장","먼저 나온 학년이 쓰기로 했다. 급식을 늦게 먹는 반은요?"],
+ ["도서실 새 책","새 책 열 권을 산다. 무슨 책을 살지 아무도 우리에게 묻지 않았다. 이건 누가 정해야 하나요?"]
+];
+
+const STEPS=[
+  {k:"intro",  n:"사전 진단", m:10},
+  {k:"rules",  n:"약속",     m:2},
+  {k:"warmup", n:"연습",     m:3},
+  {k:"sp1",    n:"문장 ①",   m:4, s:0},
+  {k:"sp2",    n:"문장 ②",   m:4, s:1},
+  {k:"sp3",    n:"문장 ③",   m:4, s:2},
+  {k:"sp4",    n:"문장 ④",   m:4, s:3},
+  {k:"sp5",    n:"문장 ⑤",   m:4, s:4},
+  {k:"pick",   n:"1차시 정리",m:3},
+  {k:"corner", n:"모퉁이",   m:5},
+  {k:"reasons",n:"까닭 모으기",m:7},
+  {k:"web",    n:"거미줄 토론",m:10},
+  {k:"shape",  n:"대화 모양", m:3},
+  {k:"move",   n:"자리 옮기기",m:4},
+  {k:"write",  n:"두 칸 쓰기",m:6},
+  {k:"map",    n:"생각 지도", m:2},
+  {k:"log",    n:"기록",     m:0}
+];
+
+const SAMPLE={
+  demo:true, cls:"4학년 6반", total:20, step:0,
+  dist:{1:[6,5,3,4,2],2:[8,6,2,3,1],3:[3,4,5,5,3],4:[7,5,2,4,2],5:[2,3,4,6,5]},
+  dist2:{}, chosen:3,
+  corners:{A:[2,7,11],B:[1,4,5,9,13,16,18],C:[3,6,8,12,15,19,20],D:[10,14,17]},
+  pool:[], turns:[10,5,3,14,8,5,17,12,2,19,7,15],
+  moves:[{n:5,from:"B",to:"C",why:"12번이 다리 아픈 친구 이야기한 것"},{n:16,from:"B",to:"D",why:""}],
+  memo:""
+};
+const BLANK={demo:false,cls:"4학년 ○반",total:20,step:0,dist:{},dist2:{},chosen:null,
+  corners:{A:[],B:[],C:[],D:[]},pool:[],turns:[],moves:[],memo:""};
+
+let st=load();
+let timer={left:0,run:false,base:0};
+let pickCorner="A", selPip=null, mapMode=1;
+
+function load(){
+  try{const r=localStorage.getItem("jhj-v1"); if(r) return JSON.parse(r);}catch(e){}
+  return JSON.parse(JSON.stringify(SAMPLE));
+}
+function save(){try{localStorage.setItem("jhj-v1",JSON.stringify(st));}catch(e){}}
+function reset(blank){
+  st=JSON.parse(JSON.stringify(blank?BLANK:SAMPLE));
+  if(blank){st.pool=Array.from({length:st.total},(_,i)=>i+1);}
+  save();setStep(0);
+}
+function dist(n){return st.dist[n]||(st.dist[n]=[0,0,0,0,0]);}
+function dist2(n){return st.dist2[n]||(st.dist2[n]=[0,0,0,0,0]);}
+function spread(a){const f=a.filter(v=>v>0).length;return f>=5?["wide","◎ 다섯 칸 모두"]:f==4?["mid","○ 네 칸"]:["narrow","△ 세 칸 이하"];}
+function widest(){let best=null,bs=-1;S.main.forEach(s=>{const a=dist(s.n),f=a.filter(v=>v>0).length,sum=a.reduce((x,y)=>x+y,0);
+  const sc=f*100+(sum? -Math.max(...a):0); if(sum>0&&sc>bs){bs=sc;best=s.n;}});return best;}
+function cornerOf(n){for(const [k] of CORNERS){if(st.corners[k].includes(n))return k;}return null;}
+function said(n){return st.turns.filter(t=>t===n).length;}
+function step(){return STEPS[st.step];}
+
+/* ---------- render ---------- */
+function setStep(i){
+  st.step=Math.max(0,Math.min(STEPS.length-1,i));
+  const m=STEPS[st.step].m; timer={left:m*60,run:false,base:m*60};
+  save(); render();
+}
+function render(){ drawRail(); drawStage(); drawPanel(); drawClock();
+  document.getElementById("cls").textContent=st.cls;
+  document.getElementById("demoBadge").hidden=!st.demo;
+}
+function drawRail(){
+  const r=document.getElementById("rail"); r.innerHTML="";
+  STEPS.forEach((s,i)=>{
+    const b=document.createElement("button");
+    b.dataset.on=i<st.step?"past":i===st.step?"now":"future";
+    b.innerHTML='<div class="tick"></div><small></small>';
+    b.querySelector("small").textContent=s.n;
+    b.onclick=()=>setStep(i); r.appendChild(b);
+  });
+}
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+
+function drawStage(){
+  const g=document.getElementById("stage"); g.innerHTML=""; const s=step();
+  const eye=(a,b)=>{const e=el("div","eyebrow");e.innerHTML=`<em>${a}</em><span>${b}</span>`;return e;};
+  if(s.k==="intro"){
+    g.append(eye("1차시 · 0~10분","사전 개념 진단"),
+      el("div","stmt sm","지금 생각을 그대로 적어 주세요"),
+      el("p","lede","시험이 아닙니다. 점수도 성적도 없습니다. 맞는 답도 틀린 답도 없습니다. 모르겠으면 “잘 모르겠다”고 써도 됩니다. 이 종이는 공부가 다 끝나는 날 다시 나눠 드립니다."));
+    const q=el("div","grid2");
+    ["① 우리 반에서 무언가를 정할 때는 어떤 순서를 거치나요?","② 같은 일을 두고 사람마다 생각이 다른 까닭은 무엇일까요?","③ 우리 동네가 더 좋아지려면 누가 무엇을 해야 할까요?"]
+      .forEach(t=>{const c=el("div","card");c.append(el("p",null,t));q.append(c);});
+    g.append(q, el("div","hint","<b>먼저.</b>&nbsp;진단지는 반드시 활동 앞에 받는다. 친구들 말을 듣고 쓰면 사전 자료가 아니게 된다. 이름을 꼭 쓰게 한다."));
+  }
+  else if(s.k==="rules"){
+    g.append(eye("1차시 · 12~14분","오늘의 약속"));
+    const w=el("div","rules");
+    [["1","친구가 가는 데 말고 <u>내가 생각하는 데</u> 섭니다","친구를 따라 움직이면 오늘 알아낼 것이 사라진다"],
+     ["2","서 있는 자리는 <u>언제든 바꿔도 됩니다</u>","옮기는 건 지는 게 아니다. 오늘은 옮기는 사람이 제일 멋진 사람이다"],
+     ["3","남이 선 자리 보고 <u>웃지 않기</u>","웃음이 한 번 나오면 소수 쪽에 아무도 서지 않는다"]]
+     .forEach(([n,a,b])=>{const r=el("div","rule");r.innerHTML=`<b>${n}</b><p>${a}<em>${b}</em></p>`;w.append(r);});
+    g.append(w);
+  }
+  else if(s.k==="warmup"){
+    g.append(eye("1차시 · 14~17분","연습 한 번"),el("div","stmt",S.practice));
+    g.append(scaleLine(),el("div","hint","<b>가운데를 허용한다.</b>&nbsp;“딱 끝에 안 서도 돼요. 조금 그렇다 싶으면 조금만 가까이 가면 됩니다.” 연습은 반드시 가벼운 문장으로 한다."));
+  }
+  else if(s.k.startsWith("sp")){
+    const it=S.main[s.s];
+    g.append(eye(`문장 ${"①②③④⑤"[s.s]} · ${it.c}`,"스펙트럼 입장문"),el("div","stmt",it.t),scaleLine());
+    g.append(el("div","hint",`<b>되묻는 말.</b>&nbsp;${S.ask[it.n][0]} — 양 끝과 가운데에서 <b>한 명씩, 셋만</b> 듣는다.`));
+  }
+  else if(s.k==="pick"){
+    const w=widest();
+    g.append(eye("1차시 · 37~40분","다음 시간 예고"));
+    if(w){const it=S.main.find(x=>x.n===w);
+      g.append(el("p","lede","우리 반이 가장 넓게 흩어진 문장"),el("div","stmt sm",it.t),
+        el("div","hint","<b>내용은 말하지 않는다.</b>&nbsp;어느 문장이 뽑혔는지만 알리고, 쉬는 시간 뒤에 이 문장 하나로 다툰다는 것만 예고한다."));
+    } else g.append(el("p","lede","아직 분포가 입력되지 않았습니다. 앞 화면에서 문장별 인원을 넣으면 가장 넓게 흩어진 문장을 골라 줍니다."));
+    const t=el("div","grid2");
+    S.main.forEach(it=>{const a=dist(it.n),[k,lab]=spread(a),sum=a.reduce((x,y)=>x+y,0);
+      const c=el("div","card");
+      c.innerHTML=`<h4>문장 ${"①②③④⑤"[it.n-1]}</h4><p>${it.t}</p>
+        <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="chip" data-k="${k}">${lab}</span><span class="chip">${sum}명</span></div>`;
+      t.append(c);});
+    g.append(t);
+  }
+  else if(s.k==="corner"){
+    const it=S.main.find(x=>x.n===st.chosen)||S.main[0];
+    g.append(eye("2차시 · 0~5분","네 모퉁이 토론"),el("div","stmt sm",it.t));
+    g.append(el("div","hint","<b>가운데가 없다.</b>&nbsp;어느 쪽이든 골라야 한다. 자리를 정해야 까닭이 나온다. 빈 모퉁이가 생겨도 그냥 둔다."),board(false));
+  }
+  else if(s.k==="reasons"){
+    g.append(eye("2차시 · 5~12분","모퉁이 안에서 까닭 모으기"),el("div","stmt sm","우리가 여기 선 까닭을 셋까지"));
+    const t=el("div","grid2");
+    t.append(cardList("진행",["한 사람이 다 쓰지 말고 돌아가며 쓴다","셋을 다 못 채워도 된다. 하나라도 확실한 것이 낫다","다른 모퉁이에 되묻고 싶은 것도 한 줄 적는다"]));
+    t.append(cardList("한두 명뿐인 모퉁이",["교사가 붙어 준다","혼자 선 학생이 무너지지 않게 하는 것이 이 활동의 성패다"]));
+    const c=el("div","card"); c.innerHTML="<h4>막혔을 때 던지는 상황 카드</h4>";
+    const ul=el("ul"); SITU.forEach(([a,b])=>{const li=el("li");li.innerHTML=`<b>${a}</b> — ${b}`;ul.append(li);}); c.append(ul);
+    g.append(t,c);
+  }
+  else if(s.k==="web"){
+    g.append(eye("2차시 · 13~23분","거미줄 토론 — 말한 사람을 차례로 누르세요"),board(true));
+    g.append(webStats());
+  }
+  else if(s.k==="shape"){
+    g.append(eye("2차시 · 23~26분","우리 대화가 어떻게 생겼나"),board(true),webStats());
+    g.append(el("div","hint","<b>사람이 아니라 자리로 묻는다.</b>&nbsp;선이 제일 많이 지나간 자리는? 한 번도 안 간 자리는? 저 자리에 선 사람의 생각은 우리에게 얼마나 왔을까? — 많이 말한 학생을 지적하지 않는다."));
+  }
+  else if(s.k==="move"){
+    g.append(eye("2차시 · 26~30분","자리 옮기기"),el("div","stmt sm","옮기고 싶어진 사람은 지금 옮기세요"),
+      el("p","lede","옮긴 사람에게 “누구 말 때문이었어요?”를 묻는다. 안 옮긴 사람도 괜찮다 — 그대로 있는 것도 정한 것이다."),
+      board(false),
+      el("div","hint","<b>이 4분이 두 시간 전체의 도착점이다.</b>&nbsp;앞이 밀리면 여기 말고 까닭 모으기를 줄인다. 옮긴 학생이 한 명도 없어도 괜찮다 — 그 사실을 기록한다."));
+  }
+  else if(s.k==="write"){
+    g.append(eye("2차시 · 30~36분","두 칸에 적기"));
+    const t=el("div","grid2");
+    t.append(cardList("왼쪽 칸",["오늘 나온 말 중에 <b>나랑 같았던 것</b>"]));
+    t.append(cardList("오른쪽 칸",["나랑 달랐는데 <b>마음에 걸리는 것</b>","‘반대 의견’이라고 하면 못 쓴다"]));
+    t.append(cardList("아래 한 줄",["오늘 자리 옮긴 적 있어요? 언제, 왜?"]));
+    t.append(cardList("맨 마지막 칸",["“내가 아직 궁금한 것은 ＿＿＿ 다.”","물음표 말고 ‘~다’로 끝나게 쓴다","이 문장을 5차시에 질문으로 바꾼다"]));
+    g.append(t);
+  }
+  else if(s.k==="map"){
+    g.append(eye("2차시 · 36~38분","학급 생각 지도"),mapView());
+    g.append(el("div","hint","<b>마지막 날 다시 한다고 예고한다.</b>&nbsp;예고가 있어야 학생이 자기 자리를 기억한다. 24차시에 같은 다섯 문장으로 한 번 더 서서 겹쳐 그린다."));
+  }
+  else if(s.k==="log"){
+    g.append(eye("수업 뒤","기록"),el("div","stmt sm","오늘 남은 것"));
+    const ta=el("textarea","out"); ta.id="outbox"; ta.readOnly=true; ta.value=report(); g.append(ta);
+  }
+}
+function scaleLine(){const e=el("div","scaleline");e.innerHTML="<span>전적으로 그렇다</span><i></i><span>전혀 그렇지 않다</span>";return e;}
+function cardList(h,items){const c=el("div","card");c.innerHTML=`<h4>${h}</h4>`;const ul=el("ul");items.forEach(t=>{const li=el("li");li.innerHTML=t;ul.append(li);});c.append(ul);return c;}
+
+function board(web){
+  const b=el("div","board");
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.id="weblines"; b.append(svg);
+  CORNERS.forEach(([k,name])=>{
+    const c=el("div","corner"); if(!web&&pickCorner===k)c.classList.add("pick");
+    c.innerHTML=`<h4><span>${name}</span><u>${st.corners[k].length}명</u></h4>`;
+    if(!web) c.onclick=(e)=>{if(e.target.closest(".pip"))return;pickCorner=k;render();};
+    const p=el("div","pips");
+    st.corners[k].forEach(n=>{
+      const pip=el("button","pip",String(n)); pip.dataset.n=n;
+      const c2=said(n); if(c2===1)pip.dataset.said="1"; else if(c2>1)pip.dataset.said="2";
+      if(!web&&selPip===n)pip.dataset.sel="1";
+      pip.onclick=(ev)=>{ev.stopPropagation();
+        if(web){st.turns.push(n);save();render();}
+        else if(step().k==="move"){addMove(n);}
+        else{st.corners[k]=st.corners[k].filter(x=>x!==n);st.pool.push(n);st.pool.sort((a,b)=>a-b);save();render();}};
+      p.append(pip);
+    });
+    if(!p.children.length)p.append(el("span","note","아직 아무도 없습니다"));
+    c.append(p); b.append(c);
+  });
+  if(!web&&st.pool.length){
+    const w=el("div"); w.style.gridColumn="1/-1";
+    w.append(el("div","note",`아직 자리를 정하지 않은 번호 — 누르면 <b>${CORNERS.find(c=>c[0]===pickCorner)[1]}</b> 모퉁이로 갑니다`));
+    const pool=el("div","pool");
+    st.pool.forEach(n=>{const pip=el("button","pip",String(n));
+      pip.onclick=()=>{st.pool=st.pool.filter(x=>x!==n);st.corners[pickCorner].push(n);st.corners[pickCorner].sort((a,b)=>a-b);save();render();};
+      pool.append(pip);});
+    w.append(pool); b.append(w);
+  }
+  if(web) setTimeout(()=>drawLines(b,svg),0);
+  return b;
+}
+function drawLines(b,svg){
+  const r0=b.getBoundingClientRect();
+  svg.setAttribute("viewBox",`0 0 ${r0.width} ${r0.height}`);
+  svg.setAttribute("width",r0.width); svg.setAttribute("height",r0.height);
+  svg.innerHTML="";
+  const pos={};
+  b.querySelectorAll(".pip[data-n]").forEach(p=>{const r=p.getBoundingClientRect();
+    pos[p.dataset.n]={x:r.left-r0.left+r.width/2,y:r.top-r0.top+r.height/2};});
+  const cs=getComputedStyle(document.documentElement);
+  const col=cs.getPropertyValue("--accent").trim()||"#0B6E5F";
+  for(let i=1;i<st.turns.length;i++){
+    const a=pos[st.turns[i-1]],c=pos[st.turns[i]]; if(!a||!c)continue;
+    const ln=document.createElementNS("http://www.w3.org/2000/svg","line");
+    ln.setAttribute("x1",a.x);ln.setAttribute("y1",a.y);ln.setAttribute("x2",c.x);ln.setAttribute("y2",c.y);
+    ln.setAttribute("stroke",col);ln.setAttribute("stroke-width","2");
+    ln.setAttribute("stroke-opacity",String(0.28+0.5*(i/st.turns.length)));
+    ln.setAttribute("stroke-linecap","round");
+    svg.append(ln);
+  }
+}
+function webStats(){
+  const placed=CORNERS.reduce((a,[k])=>a+st.corners[k].length,0);
+  const spoke=new Set(st.turns).size;
+  const twice=[...new Set(st.turns)].filter(n=>said(n)>1).length;
+  const cc={}; for(let i=1;i<st.turns.length;i++){const a=cornerOf(st.turns[i-1]),b=cornerOf(st.turns[i]);
+    if(a&&b&&a!==b){const key=[a,b].sort().join("↔");cc[key]=(cc[key]||0)+1;}}
+  const top=Object.entries(cc).sort((a,b)=>b[1]-a[1])[0];
+  const silentCorners=CORNERS.filter(([k])=>st.corners[k].length&&!st.corners[k].some(n=>said(n)>0)).map(c=>c[1]);
+  const nm=k=>(CORNERS.find(c=>c[0]===k)||[,k])[1];
+  const w=el("div","stats"); w.style.maxWidth="960px"; w.style.width="100%";
+  const add=(v,l,flag,txt)=>{const s=el("div","stat");if(flag)s.dataset.flag="1";s.innerHTML=`<b class="${txt?"txt":""}">${v}</b><span>${l}</span>`;w.append(s);};
+  add(`${spoke} / ${placed||st.total}`,"말한 학생");
+  add(String(Math.max(0,(placed||st.total)-spoke)),"한 번도 말하지 않은 학생",(placed-spoke)>placed/2?1:0);
+  add(String(twice),"두 번 이상 말한 학생");
+  add(String(st.turns.length),"오간 발언");
+  add(top?top[0].split("↔").map(nm).join(" ↔ "):"—","선이 가장 많이 오간 두 모퉁이",0,1);
+  add(silentCorners.length?silentCorners.join(", "):"없음","선이 닿지 않은 모퉁이",silentCorners.length?1:0,1);
+  return w;
+}
+function addMove(n){
+  const from=cornerOf(n); if(!from)return;
+  const order=["A","B","C","D"]; const to=order[(order.indexOf(from)+1)%4];
+  st.corners[from]=st.corners[from].filter(x=>x!==n);
+  st.corners[to].push(n); st.corners[to].sort((a,b)=>a-b);
+  st.moves.push({n,from,to,why:""}); save(); render();
+}
+function mapView(){
+  const w=el("div","map");
+  const lg=el("div","legend");
+  lg.innerHTML=`<span><i style="background:var(--accent)"></i>1~2차시</span><span><i style="background:var(--counter)"></i>24차시</span>
+    <span class="note">지금 입력 중: <b>${mapMode===1?"1~2차시":"24차시"}</b></span>`;
+  w.append(lg);
+  S.main.forEach(it=>{
+    const a=dist(it.n),b=dist2(it.n),mx=Math.max(1,...a,...b);
+    const row=el("div","maprow"); row.append(el("h5",null,`${"①②③④⑤"[it.n-1]} ${it.t}`));
+    const bars=el("div","mapbars");
+    for(let i=0;i<5;i++){
+      const cell=el("div","mapcell");
+      const b2=el("div","b2"); b2.style.height=(b[i]/mx*44)+"px"; b2.style.opacity=b[i]?1:.12;
+      const b1=el("div","b1"); b1.style.height=(a[i]/mx*44)+"px"; b1.style.opacity=a[i]?1:.12;
+      cell.append(b2,b1,el("u",null,BINS[i].replace("\n"," ")));
+      bars.append(cell);
+    }
+    row.append(bars); w.append(row);
+  });
+  return w;
+}
+
+/* ---------- panel ---------- */
+function drawPanel(){
+  const t=document.getElementById("panelTitle"), b=document.getElementById("panelBody");
+  b.innerHTML=""; const s=step();
+  if(s.k.startsWith("sp")||s.k==="warmup"){
+    const it=s.k==="warmup"?null:S.main[s.s];
+    t.textContent=it?`문장 ${"①②③④⑤"[s.s]} 분포 입력`:"연습 — 기록하지 않습니다";
+    if(!it){b.append(el("p","note","연습 문장은 기록하지 않습니다. 척도 쓰는 법만 익히고 넘어갑니다."));return;}
+    const a=dist(it.n); const bins=el("div","bins");
+    BINS.forEach((lab,i)=>{
+      const bx=el("div","bin"); if(i===0)bx.dataset.end="l"; if(i===4)bx.dataset.end="r";
+      bx.innerHTML=`<div class="lab">${lab.replace("\n","<br>")}</div><div class="num">${a[i]}</div>`;
+      const pm=el("div","pm");
+      const m=el("button",null,"−"),p=el("button",null,"+");
+      m.onclick=()=>{a[i]=Math.max(0,a[i]-1);st.demo=false;save();render();};
+      p.onclick=()=>{a[i]++;st.demo=false;save();render();};
+      pm.append(m,p); bx.append(pm); bins.append(bx);
+    });
+    const sum=a.reduce((x,y)=>x+y,0),[k,lab]=spread(a);
+    const tal=el("div","tally");
+    tal.innerHTML=`<span class="chip">합계 ${sum} / ${st.total}명</span><span class="chip" data-k="${k}">흩어짐 ${lab}</span>`;
+    const clr=el("button","btn ghost sm","이 문장 지우기"); clr.onclick=()=>{st.dist[it.n]=[0,0,0,0,0];save();render();};
+    tal.append(clr);
+    b.append(bins,tal,el("p","note",`이 문장이 나온 호기심 촉발 질문 — ${it.q}`));
+  }
+  else if(s.k==="pick"){
+    t.textContent="네 모퉁이로 가져갈 문장 고르기";
+    const row=el("div","tally");
+    S.main.forEach(it=>{const bt=el("button","btn sm",`문장 ${"①②③④⑤"[it.n-1]}`);
+      if(st.chosen===it.n)bt.classList.add("primary");
+      bt.onclick=()=>{st.chosen=it.n;save();render();};row.append(bt);});
+    const auto=el("button","btn ghost sm","가장 넓게 흩어진 것으로");
+    auto.onclick=()=>{const w=widest();if(w){st.chosen=w;save();render();}};
+    row.append(auto); b.append(row,el("p","note","◎(다섯 칸 모두)인 문장 중에서 고른다. 없으면 ○(네 칸) 중에서 고른다."));
+  }
+  else if(s.k==="corner"){
+    t.textContent="모퉁이 배치 — 모퉁이를 고른 뒤 번호를 누릅니다";
+    const row=el("div","tally");
+    CORNERS.forEach(([k,name])=>{const bt=el("button","btn sm",name);if(pickCorner===k)bt.classList.add("primary");
+      bt.onclick=()=>{pickCorner=k;render();};row.append(bt);});
+    const all=el("button","btn ghost sm","전원 미배정으로");
+    all.onclick=()=>{st.pool=Array.from({length:st.total},(_,i)=>i+1);CORNERS.forEach(([k])=>st.corners[k]=[]);st.demo=false;save();render();};
+    row.append(all);
+    const f=el("div","field"); f.innerHTML='<label for="tot">학급 인원</label>';
+    const inp=el("input"); inp.id="tot"; inp.type="number"; inp.min="1"; inp.max="40"; inp.value=st.total;
+    inp.onchange=()=>{st.total=Math.max(1,Math.min(40,+inp.value||20));save();};
+    f.append(inp);
+    const f2=el("div","field"); f2.innerHTML='<label for="cn">학급 이름</label>';
+    const inp2=el("input","wide"); inp2.id="cn"; inp2.value=st.cls;
+    inp2.onchange=()=>{st.cls=inp2.value;save();render();};
+    f2.append(inp2);
+    b.append(row,el("div","tally"),f,f2,el("p","note","배치된 번호를 다시 누르면 미배정으로 돌아갑니다."));
+  }
+  else if(s.k==="web"||s.k==="shape"){
+    t.textContent=s.k==="web"?"말한 사람을 차례로 누르세요":"대화 모양 읽기";
+    const row=el("div","tally");
+    const undo=el("button","btn sm","마지막 발언 취소"); undo.onclick=()=>{st.turns.pop();save();render();};
+    const clr=el("button","btn ghost sm","선 모두 지우기"); clr.onclick=()=>{st.turns=[];save();render();};
+    row.append(undo,clr,el("span","chip",`발언 ${st.turns.length}회`));
+    b.append(row,el("p","note","번호를 누를 때마다 앞사람과 선이 이어집니다. 두 번 이상 말한 번호는 테두리가 굵어집니다. 많이 말한 학생의 이름은 적지 않습니다."));
+  }
+  else if(s.k==="move"){
+    t.textContent="자리 이동 기록 — 옮긴 학생의 번호를 누릅니다";
+    const list=el("div","moves");
+    if(!st.moves.length) list.append(el("p","note","아직 옮긴 학생이 없습니다. 한 명도 없어도 괜찮습니다 — 그 사실이 곧 자료입니다."));
+    st.moves.forEach((mv,i)=>{
+      const nm=k=>(CORNERS.find(c=>c[0]===k)||[,k])[1];
+      const r=el("div","move"); r.innerHTML=`<b>${mv.n}</b><span>${nm(mv.from)} → ${nm(mv.to)}</span>`;
+      const inp=el("input"); inp.placeholder="누구 말 때문에 / 무슨 말이었나"; inp.value=mv.why;
+      inp.oninput=()=>{mv.why=inp.value;save();};
+      const to=el("button","btn ghost sm","도착 바꾸기");
+      to.onclick=()=>{const o=["A","B","C","D"];const cur=o.indexOf(mv.to);const nx=o[(cur+1)%4];
+        st.corners[mv.to]=st.corners[mv.to].filter(x=>x!==mv.n);st.corners[nx].push(mv.n);st.corners[nx].sort((a,b)=>a-b);
+        mv.to=nx;save();render();};
+      const del=el("button","btn ghost sm","삭제");
+      del.onclick=()=>{st.moves.splice(i,1);save();render();};
+      r.append(inp,to,del); list.append(r);
+    });
+    const named=st.moves.filter(m=>m.why.trim()).length;
+    const tal=el("div","tally");
+    tal.innerHTML=`<span class="chip">옮긴 학생 ${st.moves.length} / ${st.total}명</span>
+      <span class="chip" data-k="${named?"wide":"narrow"}">다른 사람 말을 대며 옮긴 학생 ${named}명</span>`;
+    b.append(list,tal,el("p","note","‘다른 사람 말을 대며 옮긴 학생’이 학습자상 <b>열린 마음</b>의 가장 좋은 증거입니다."));
+  }
+  else if(s.k==="map"){
+    t.textContent="생각 지도 — 24차시에 다시 열어 두 번째 분포를 넣습니다";
+    const row=el("div","tally");
+    [[1,"1~2차시 분포"],[2,"24차시 분포"]].forEach(([m,lab])=>{
+      const bt=el("button","btn sm",lab); if(mapMode===m)bt.classList.add("primary");
+      bt.onclick=()=>{mapMode=m;render();};row.append(bt);});
+    b.append(row);
+    if(mapMode===2){
+      S.main.forEach(it=>{
+        const a=dist2(it.n); const wrap=el("div");
+        wrap.append(el("p","note",`${"①②③④⑤"[it.n-1]} ${it.t}`));
+        const bins=el("div","bins");
+        BINS.forEach((lab,i)=>{
+          const bx=el("div","bin"); bx.innerHTML=`<div class="lab">${lab.replace("\n","<br>")}</div><div class="num">${a[i]}</div>`;
+          const pm=el("div","pm"); const m=el("button",null,"−"),p=el("button",null,"+");
+          m.onclick=()=>{a[i]=Math.max(0,a[i]-1);save();render();}; p.onclick=()=>{a[i]++;save();render();};
+          pm.append(m,p); bx.append(pm); bins.append(bx);
+        });
+        wrap.append(bins); b.append(wrap);
+      });
+    } else b.append(el("p","note","1~2차시 분포는 앞 화면에서 넣은 값이 그대로 쓰입니다. 24차시에 이 도구를 다시 열어 두 번째 분포를 넣으면 두 색이 겹쳐 그려집니다."));
+  }
+  else if(s.k==="log"){
+    t.textContent="기록 내보내기";
+    const row=el("div","tally");
+    const cp=el("button","btn primary sm","전체 기록 복사");
+    cp.onclick=async()=>{const box=document.getElementById("outbox");
+      try{await navigator.clipboard.writeText(box.value);cp.textContent="복사했습니다";}
+      catch(e){box.select();cp.textContent="Ctrl+C로 복사하세요";}
+      setTimeout(()=>cp.textContent="전체 기록 복사",2200);};
+    const nb=el("button","btn sm","예시 지우고 새로 시작");
+    nb.onclick=()=>{if(confirm("입력한 내용을 모두 지우고 빈 상태로 시작합니다."))reset(true);};
+    const sb=el("button","btn ghost sm","예시 데이터 다시 넣기");
+    sb.onclick=()=>{if(confirm("예시 데이터로 되돌립니다."))reset(false);};
+    row.append(cp,nb,sb); b.append(row);
+    const f=el("div","field"); f.innerHTML='<label for="memo">교사가 답해 주고 싶었지만 참은 순간</label>';
+    const ta=el("input","wide"); ta.id="memo"; ta.style.width="100%"; ta.value=st.memo;
+    ta.oninput=()=>{st.memo=ta.value;save();};
+    f.style.display="grid"; f.append(ta); b.append(f);
+  }
+  else{
+    t.textContent=s.n;
+    b.append(el("p","note","이 화면은 기록할 것이 없습니다. 타이머만 씁니다."));
+  }
+}
+
+/* ---------- report ---------- */
+function report(){
+  const nm=k=>(CORNERS.find(c=>c[0]===k)||[,k])[1];
+  const L=[];
+  L.push(`정하는 자리 — 관계 맺기 1~2차시 기록`);
+  L.push(`${st.cls} · ${new Date().toLocaleDateString("ko-KR")} · 학급 인원 ${st.total}명`);
+  L.push("");
+  L.push("[스펙트럼 분포]");
+  L.push(`문장\t${BINS.map(b=>b.replace("\n"," ")).join("\t")}\t흩어짐`);
+  S.main.forEach(it=>{const a=dist(it.n);L.push(`${"①②③④⑤"[it.n-1]} ${it.t}\t${a.join("\t")}\t${spread(a)[1]}`);});
+  const w=widest(); L.push(`가장 넓게 흩어진 문장: ${w?("문장 "+"①②③④⑤"[w-1]):"—"}`);
+  L.push(`네 모퉁이로 가져간 문장: ${st.chosen?("문장 "+"①②③④⑤"[st.chosen-1]+" — "+S.main.find(x=>x.n===st.chosen).t):"—"}`);
+  L.push("");
+  L.push("[네 모퉁이 분포]");
+  CORNERS.forEach(([k,n2])=>L.push(`${n2}\t${st.corners[k].length}명\t${st.corners[k].join(" ")||"—"}`));
+  L.push("");
+  L.push("[거미줄 토론]");
+  const placed=CORNERS.reduce((a,[k])=>a+st.corners[k].length,0);
+  const spoke=new Set(st.turns).size;
+  L.push(`발언 순서: ${st.turns.join(" → ")||"—"}`);
+  L.push(`말한 학생 ${spoke}명 / 배치된 학생 ${placed}명`);
+  L.push(`한 번도 말하지 않은 학생 ${Math.max(0,placed-spoke)}명`);
+  L.push(`두 번 이상 말한 학생 ${[...new Set(st.turns)].filter(n=>said(n)>1).length}명`);
+  L.push("");
+  L.push("[자리 이동]");
+  if(!st.moves.length)L.push("옮긴 학생 없음");
+  st.moves.forEach(m=>L.push(`${m.n}번\t${nm(m.from)} → ${nm(m.to)}\t${m.why||"(까닭 미기록)"}`));
+  L.push(`옮긴 학생 ${st.moves.length}명 / 다른 사람 말을 대며 옮긴 학생 ${st.moves.filter(m=>m.why.trim()).length}명`);
+  L.push("");
+  if(Object.keys(st.dist2).length){
+    L.push("[24차시 분포]");
+    S.main.forEach(it=>{const a=dist2(it.n);L.push(`${"①②③④⑤"[it.n-1]}\t${a.join("\t")}`);});
+    L.push("");
+  }
+  L.push(`[교사가 답해 주고 싶었지만 참은 순간] ${st.memo||"—"}`);
+  return L.join("\n");
+}
+
+/* ---------- timer ---------- */
+function drawClock(){
+  const c=document.getElementById("clock");
+  const over=timer.left<0, v=Math.abs(timer.left);
+  c.textContent=(over?"+":"")+String(Math.floor(v/60)).padStart(2,"0")+":"+String(v%60).padStart(2,"0");
+  c.dataset.run=timer.run?"1":"0"; c.dataset.over=over?"1":"0";
+  document.getElementById("tToggle").textContent=timer.run?"멈춤":"시작";
+}
+setInterval(()=>{if(timer.run){timer.left--;drawClock();}},1000);
+document.getElementById("tToggle").onclick=()=>{timer.run=!timer.run;drawClock();};
+document.getElementById("tReset").onclick=()=>{timer.left=timer.base;timer.run=false;drawClock();};
+document.getElementById("next").onclick=()=>setStep(st.step+1);
+document.getElementById("prev").onclick=()=>setStep(st.step-1);
+document.getElementById("panelToggle").onclick=()=>{
+  const b=document.getElementById("panelBody"),t=document.getElementById("panelToggle");
+  b.hidden=!b.hidden; t.textContent=b.hidden?"펴기":"접기";};
+window.addEventListener("keydown",e=>{
+  if(e.target.matches("input,textarea"))return;
+  if(e.key==="ArrowRight")setStep(st.step+1);
+  if(e.key==="ArrowLeft")setStep(st.step-1);
+  if(e.key===" "){e.preventDefault();timer.run=!timer.run;drawClock();}
+});
+window.addEventListener("resize",()=>{const b=document.querySelector(".board"),s=document.getElementById("weblines");if(b&&s)drawLines(b,s);});
+render();
+</script>
+
+</body></html>
